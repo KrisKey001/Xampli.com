@@ -32,6 +32,6 @@ export default async function handler(req, res) {
     const graphBase = `https://graph.microsoft.com/v1.0/sites/${siteId}/lists`;
 
     // Generate submission ID
-    const submissionId = crypto.randomUUID();
+    const submissionId = require('crypto').randomUUID();
 
     // Write to
