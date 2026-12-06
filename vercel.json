@@ -1,9 +1,9 @@
 {
   "version": 2,
-  "functions": {
-    "api/chat.js": { "runtime": "nodejs20.x" },
-    "api/submit-workshop.js": { "runtime": "nodejs20.x" }
-  },
+  "builds": [
+    { "src": "api/*.js", "use": "@vercel/node" },
+    { "src": "*.html", "use": "@vercel/static" }
+  ],
   "routes": [
     { "src": "/api/chat", "dest": "/api/chat.js" },
     { "src": "/api/submit-workshop", "dest": "/api/submit-workshop.js" },
