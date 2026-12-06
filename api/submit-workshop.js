@@ -69,3 +69,24 @@ module.exports = async function handler(req, res) {
         headers: {
           'Authorization': `Bearer ${access_token}`,
           'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          fields: {
+            Title: `${submissionId}-${code}`,
+            SubmissionId: submissionId,
+            CohortId: body.cohortId,
+            TenantId: body.tenantId,
+            QuestionCode: code,
+            Score: value === null ? null : value,
+            NotSure: value === null
+          }
+        })
+      });
+    }
+
+    return res.status(200).json({ success: true, submissionId });
+
+  } catch (err) {
+    return res.status(500).json({ error: 'Submission failed', detail: err.message });
+  }
+};
