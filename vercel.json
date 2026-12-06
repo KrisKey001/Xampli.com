@@ -2,10 +2,12 @@
   "version": 2,
   "builds": [
     { "src": "api/chat.js", "use": "@vercel/node" },
+    { "src": "api/submit-workshop.js", "use": "@vercel/node" },
     { "src": "*.html", "use": "@vercel/static" }
   ],
   "routes": [
     { "src": "/api/chat", "dest": "/api/chat.js" },
+    { "src": "/api/submit-workshop", "dest": "/api/submit-workshop.js" },
     { "src": "/(.*)", "dest": "/$1" }
   ]
 }
