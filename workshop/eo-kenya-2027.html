@@ -362,25 +362,37 @@ function renderStep() {
     main.innerHTML = `
       <div class="welcome-hero">
         <div class="welcome-title">AI Leadership Workshop<br>Pre-work</div>
-        <div class="welcome-sub">This short preparation helps us make the most of our time together. Your answers shape the workshop discussion - there are no right or wrong responses.</div>
+        <div class="welcome-sub">Before we meet, we'd like to hear from you. Your answers will shape what we focus on in the room - so the more openly you share, the more useful the workshop becomes for you and your business.</div>
+        <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:8px;padding:14px 16px;margin-bottom:20px;">
+          <p style="color:#fff;font-size:13px;font-weight:600;margin-bottom:8px;">A few things to keep in mind:</p>
+          <p style="color:rgba(255,255,255,0.88);font-size:13px;line-height:1.7;margin-bottom:8px;">There are no right or wrong answers. Answer as you are today - honest and grounded is far more helpful than what you hope to have in place one day.</p>
+          <p style="color:rgba(255,255,255,0.88);font-size:13px;line-height:1.7;margin-bottom:8px;">Write about your business as a whole. The richer your picture, the sharper our conversation. If something feels uncertain, just select "Not sure" - that is valuable information too. Where we ask about a challenge, choose one real issue you would genuinely like to focus on first in your company.</p>
+          <p style="color:rgba(255,255,255,0.88);font-size:13px;line-height:1.7;">Not every challenge needs AI - sometimes the right answer is a simpler process, better data, or building the right skills in your team. This is about finding out together what fits your business.</p>
+        </div>
         <div class="welcome-meta">
-          <span class="meta-pill">⏱ 15–20 minutes</span>
-          <span class="meta-pill">🔒 Confidential</span>
+          <span class="meta-pill">⏱ 15-20 minutes</span>
+          <span class="meta-pill">🔒 Confidential - shared only with your workshop facilitator</span>
         </div>
       </div>
       <div class="card">
         <div class="card-title" style="font-size:18px;">What we'll cover</div>
-        <div class="card-sub">Five short sections covering you and your business, where you are on AI today, one real problem you'd like technology to help solve, and how ready your business is to move forward. Not every challenge needs AI - sometimes the right answer is a simpler process, better data, or building the right skills in your team. Let's find out together what fits.</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:28px;">
-          ${['About you','Your AI starting point','A business challenge','Readiness check','Your workshop question'].map((t,i)=>`
-            <div style="display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--border-light);border-radius:8px;font-size:13px;">
-              <span style="width:24px;height:24px;background:var(--navy);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0;">${i+1}</span>
-              <span>${t}</span>
+        <div class="card-sub">Five short sections - each one helps us understand where you are and what matters most to you.</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px;">
+          ${[
+            ['About you','Your role, business and sector'],
+            ['Your AI starting point','Where your business is on the AI journey'],
+            ['A business challenge','One real problem you\'d like technology to help solve'],
+            ['Readiness check','Eight areas of AI readiness, in your honest view'],
+            ['Your question','What you most want to walk away with']
+          ].map(([t,sub],i)=>`
+            <div style="display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border:1px solid var(--border-light);border-radius:8px;">
+              <span style="width:22px;height:22px;background:var(--navy);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0;margin-top:1px;">${i+1}</span>
+              <span><strong style="display:block;font-size:12px;font-weight:600;color:var(--navy);margin-bottom:2px;">${t}</strong><span style="font-size:11px;color:var(--text-muted);line-height:1.4;">${sub}</span></span>
             </div>`).join('')}
         </div>
         <div id="welcomeBtnRow"></div>
       </div>`;
-    document.getElementById('welcomeBtnRow').appendChild(btnRow(null, ()=>goTo(1), "Let's go →", 'Step 1 of 6'));
+    document.getElementById('welcomeBtnRow').appendChild(btnRow(null, ()=>goTo(1), "Let's begin →", 'Step 1 of 6'));
   }
 
   else if(s === 1) {
