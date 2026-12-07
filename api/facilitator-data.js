@@ -64,10 +64,21 @@ module.exports = async function handler(req, res) {
       const readinessData = await readinessRes.json();
       const readinessItems = (readinessData.value || []).map(i => i.fields).filter(r => r.CohortId === cohortId);
 
+      // Dimension label map
+      const DIM_NAMES = {
+        SA: 'Strategy Alignment', LO: 'Leadership Ownership', DF: 'Data Foundations',
+        TE: 'Technology Enablement', WC: 'Workforce Capability', ES: 'Execution Structure',
+        GA: 'Governance Awareness', VR: 'Value Realisation Discipline'
+      };
+      function dimLabel(code) {
+        const prefix = code ? code.replace(/\d+$/, '') : '';
+        return DIM_NAMES[prefix] ? `${DIM_NAMES[prefix]} (${code})` : code || 'Unknown';
+      }
+
       // Build prompt
       const participantSummaries = submissions.map((s, idx) => {
         const readiness = readinessItems.filter(r => r.SubmissionId === s.SubmissionId);
-        const scores = readiness.map(r => `${r.QuestionId}: ${r.Score ?? 'Not sure'}`).join(', ');
+        const scores = readiness.map(r => `${dimLabel(r.QuestionCode)}: ${r.Score ?? 'Not sure'}`).join(', ');
         return `Participant ${idx + 1}: ${s.FirstName} ${s.LastName}, ${s.JobTitle} at ${s.Organisation} (${s.Sector}, ${s.OrgSize})
 AI Stage: ${s.AIStage} | Confidence: ${s.AIConfidence}/5
 Existing AI use: ${s.AIExistingUse || 'None stated'}
