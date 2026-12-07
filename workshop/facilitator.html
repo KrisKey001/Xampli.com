@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Facilitator Dashboard — EO Kenya 2027 | Xampli</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0F2D5A;
+  --navy-mid:#1a3f73;
+  --navy-light:#234f8a;
+  --red:#C0392B;
+  --red-hover:#a93226;
+  --white:#ffffff;
+  --off-white:#f7f8fa;
+  --text:#1a1a2e;
+  --text-muted:#5a6478;
+  --border:#dde2ec;
+  --border-light:#eef0f5;
+  --radius:8px;
+  --font:'Sora',system-ui,sans-serif;
+  --font-serif:'DM Serif Display',Georgia,serif;
+  --green:#1a7a5e;
+  --green-bg:#edf7f4;
+  --amber:#a05c00;
+  --amber-bg:#fef3e2;
+  --blue:#1a4fa0;
+  --blue-bg:#eef2fc;
+}
+body{font-family:var(--font);background:var(--off-white);color:var(--text);min-height:100vh;}
+
+/* LOGIN SCREEN */
+#login-screen{position:fixed;inset:0;background:var(--navy);display:flex;align-items:center;justify-content:center;z-index:999;}
+.login-box{background:#fff;border-radius:16px;padding:40px 36px;width:100%;max-width:380px;text-align:center;}
+.login-logo{margin-bottom:24px;}
+.login-logo svg{width:120px;height:auto;}
+.login-title{font-family:var(--font-serif);font-size:22px;color:var(--navy);margin-bottom:6px;}
+.login-sub{font-size:13px;color:var(--text-muted);margin-bottom:24px;}
+.login-box input{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:8px;font-family:var(--font);font-size:14px;margin-bottom:12px;outline:none;transition:border .2s;}
+.login-box input:focus{border-color:var(--navy);}
+.login-btn{width:100%;padding:12px;background:var(--navy);color:#fff;border:none;border-radius:8px;font-family:var(--font);font-size:14px;font-weight:600;cursor:pointer;transition:background .2s;}
+.login-btn:hover{background:var(--navy-mid);}
+.login-error{color:var(--red);font-size:12px;margin-top:8px;display:none;}
+
+/* HEADER */
+.site-header{background:var(--navy);padding:0 24px;height:64px;display:flex;align-items:center;justify-content:space-between;}
+.header-left{display:flex;align-items:center;gap:14px;}
+.header-badge{background:rgba(192,57,43,0.25);color:#f4a19a;border:1px solid rgba(192,57,43,0.4);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:600;letter-spacing:.5px;}
+.header-title{color:rgba(255,255,255,0.8);font-size:13px;}
+.logout-btn{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:rgba(255,255,255,0.7);border-radius:6px;padding:5px 12px;font-size:12px;cursor:pointer;font-family:var(--font);}
+.logout-btn:hover{background:rgba(255,255,255,0.15);}
+
+/* MAIN */
+.main{max-width:900px;margin:0 auto;padding:32px 20px 80px;}
+
+/* HERO STAT BAR */
+.stat-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:28px;}
+.stat-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:20px 20px 16px;text-align:center;}
+.stat-num{font-size:36px;font-weight:700;color:var(--navy);line-height:1;}
+.stat-label{font-size:11px;color:var(--text-muted);margin-top:6px;line-height:1.4;}
+.stat-card.highlight{background:var(--navy);border-color:var(--navy);}
+.stat-card.highlight .stat-num{color:#fff;}
+.stat-card.highlight .stat-label{color:rgba(255,255,255,0.6);}
+
+/* SECTION TITLE */
+.section-title{font-family:var(--font-serif);font-size:18px;color:var(--navy);margin-bottom:14px;margin-top:28px;}
+
+/* GRID */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media(max-width:620px){.two-col,.stat-bar{grid-template-columns:1fr 1fr;}.stat-bar{grid-template-columns:1fr 1fr;}}
+@media(max-width:420px){.two-col,.stat-bar{grid-template-columns:1fr;}}
+
+/* CHART CARD */
+.chart-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:24px;}
+.chart-card-title{font-size:13px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:16px;}
+
+/* BAR CHARTS */
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.bar-label{font-size:12px;color:var(--text);min-width:120px;flex-shrink:0;line-height:1.3;}
+.bar-track{flex:1;background:var(--border-light);border-radius:4px;height:10px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:4px;background:var(--navy);transition:width .6s ease;}
+.bar-fill.red{background:var(--red);}
+.bar-fill.mid{background:var(--navy-light);}
+.bar-val{font-size:11px;font-weight:600;color:var(--text-muted);min-width:28px;text-align:right;}
+
+/* DONUT PLACEHOLDER */
+.donut-wrap{position:relative;width:120px;height:120px;margin:0 auto 16px;}
+.donut-wrap svg{width:100%;height:100%;}
+.donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:var(--text-muted);text-align:center;line-height:1.3;}
+.donut-center strong{font-size:20px;color:var(--navy);display:block;}
+
+/* LEGEND */
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;justify-content:center;}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text-muted);}
+.legend-dot{width:9px;height:9px;border-radius:50%;}
+
+/* PARTICIPANT TABLE */
+.table-wrap{background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-top:0;}
+table{width:100%;border-collapse:collapse;}
+th{background:var(--off-white);padding:10px 14px;font-size:11px;font-weight:600;color:var(--text-muted);text-align:left;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border);}
+td{padding:11px 14px;font-size:13px;border-bottom:1px solid var(--border-light);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--off-white);}
+.stage-pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600;}
+.stage-1{background:#fef3e2;color:#a05c00;}
+.stage-2{background:#edf2fc;color:#1a4fa0;}
+.stage-3{background:#edf7f4;color:#1a7a5e;}
+.stage-4{background:#f3eeff;color:#5b2da0;}
+
+/* READINESS SCORE */
+.score-bar{display:flex;gap:2px;align-items:center;}
+.score-seg{width:12px;height:12px;border-radius:2px;background:var(--border);}
+.score-seg.filled{background:var(--navy);}
+.score-seg.filled.low{background:var(--red);}
+.score-seg.filled.mid{background:var(--amber);}
+.score-seg.filled.high{background:var(--green);}
+
+/* AI BRIEFING */
+.briefing-panel{background:#fff;border:1px solid var(--border);border-radius:12px;padding:28px;}
+.briefing-header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.briefing-title{font-family:var(--font-serif);font-size:20px;color:var(--navy);}
+.briefing-desc{font-size:13px;color:var(--text-muted);margin-top:4px;line-height:1.5;}
+.gen-btn{background:var(--red);color:#fff;border:none;border-radius:8px;padding:12px 22px;font-family:var(--font);font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .2s;display:flex;align-items:center;gap:8px;}
+.gen-btn:hover:not(:disabled){background:var(--red-hover);}
+.gen-btn:disabled{opacity:.6;cursor:not-allowed;}
+.spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:none;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+#briefing-output{margin-top:20px;display:none;}
+.briefing-content{font-size:14px;line-height:1.75;color:var(--text);}
+.briefing-content h2{font-family:var(--font-serif);font-size:18px;color:var(--navy);margin:20px 0 8px;font-weight:400;}
+.briefing-content h2:first-child{margin-top:0;}
+.briefing-content p{margin-bottom:10px;}
+.briefing-content ul{padding-left:18px;margin-bottom:10px;}
+.briefing-content li{margin-bottom:5px;}
+.briefing-content strong{font-weight:600;color:var(--navy);}
+.briefing-meta{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--blue-bg);border-radius:8px;margin-bottom:16px;font-size:12px;color:var(--blue);}
+.briefing-meta svg{flex-shrink:0;}
+#briefing-error{display:none;background:#fef2f2;border:1px solid #fca5a5;border-radius:8px;padding:12px 16px;font-size:13px;color:#991b1b;margin-top:12px;}
+
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:40px;color:var(--text-muted);font-size:14px;}
+.empty-icon{font-size:36px;margin-bottom:10px;}
+
+/* REFRESH BTN */
+.refresh-btn{background:transparent;border:1px solid var(--border);border-radius:6px;padding:6px 14px;font-size:12px;font-family:var(--font);cursor:pointer;color:var(--text-muted);display:inline-flex;align-items:center;gap:5px;}
+.refresh-btn:hover{border-color:var(--navy);color:var(--navy);}
+.section-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;margin-top:28px;}
+.section-row .section-title{margin:0;}
+
+/* LOADING OVERLAY */
+#loading-overlay{position:fixed;inset:0;background:rgba(15,45,90,.85);display:none;align-items:center;justify-content:center;z-index:500;flex-direction:column;gap:14px;}
+#loading-overlay.show{display:flex;}
+.loading-spinner{width:40px;height:40px;border:3px solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;}
+.loading-text{color:#fff;font-size:14px;}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      <svg viewBox="0 0 140 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <text x="0" y="30" font-family="'DM Serif Display',Georgia,serif" font-size="28" fill="#0F2D5A">Xampli</text>
+      </svg>
+    </div>
+    <div class="login-title">Facilitator Dashboard</div>
+    <div class="login-sub">EO Kenya 2027 · Restricted Access</div>
+    <input type="password" id="pw-input" placeholder="Enter access password" autocomplete="current-password">
+    <button class="login-btn" onclick="checkPassword()">Access Dashboard</button>
+    <div class="login-error" id="login-error">Incorrect password. Please try again.</div>
+  </div>
+</div>
+
+<!-- LOADING OVERLAY -->
+<div id="loading-overlay">
+  <div class="loading-spinner"></div>
+  <div class="loading-text" id="loading-text">Loading cohort data…</div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" style="display:none">
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="header-left">
+      <span style="font-family:'DM Serif Display',Georgia,serif;font-size:20px;color:#fff;">Xampli</span>
+      <span class="header-badge">FACILITATOR</span>
+      <span class="header-title">EO Kenya 2027</span>
+    </div>
+    <button class="logout-btn" onclick="logout()">Sign out</button>
+  </header>
+
+  <div class="main">
+
+    <!-- STAT BAR -->
+    <div class="stat-bar" id="stat-bar">
+      <div class="stat-card highlight">
+        <div class="stat-num" id="stat-submissions">–</div>
+        <div class="stat-label">Submissions received</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-avg-confidence">–</div>
+        <div class="stat-label">Avg AI confidence (of 5)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-sectors">–</div>
+        <div class="stat-label">Sectors represented</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-ai-using">–</div>
+        <div class="stat-label">Already using AI</div>
+      </div>
+    </div>
+
+    <!-- CHARTS ROW -->
+    <div class="two-col">
+
+      <!-- AI STAGE BREAKDOWN -->
+      <div class="chart-card">
+        <div class="chart-card-title">AI Adoption Stage</div>
+        <div id="stage-chart"><div class="empty-state"><div class="empty-icon">📊</div>Loading…</div></div>
+      </div>
+
+      <!-- SECTOR BREAKDOWN -->
+      <div class="chart-card">
+        <div class="chart-card-title">Sectors</div>
+        <div id="sector-chart"><div class="empty-state"><div class="empty-icon">🏢</div>Loading…</div></div>
+      </div>
+
+    </div>
+
+    <!-- READINESS BY DIMENSION -->
+    <div class="chart-card" style="margin-top:16px;">
+      <div class="chart-card-title">Readiness Scores by Dimension (Avg)</div>
+      <div id="readiness-chart"><div class="empty-state"><div class="empty-icon">📈</div>Loading…</div></div>
+    </div>
+
+    <!-- PARTICIPANT TABLE -->
+    <div class="section-row">
+      <div class="section-title">Participants</div>
+      <button class="refresh-btn" onclick="loadData()">↻ Refresh</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Role / Organisation</th>
+            <th>AI Stage</th>
+            <th>Confidence</th>
+            <th>Sector</th>
+          </tr>
+        </thead>
+        <tbody id="participant-table-body">
+          <tr><td colspan="5"><div class="empty-state"><div class="empty-icon">⏳</div>Loading participants…</div></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- AI BRIEFING -->
+    <div class="section-title" style="margin-top:28px;">AI Facilitator Briefing</div>
+    <div class="briefing-panel">
+      <div class="briefing-header">
+        <div>
+          <div class="briefing-title">Generate Cohort Briefing</div>
+          <div class="briefing-desc">AI-generated facilitator prep notes based on all submissions — themes, readiness gaps, recommended focus areas, and individual flags.</div>
+        </div>
+        <button class="gen-btn" id="gen-btn" onclick="generateBriefing()">
+          <svg id="btn-spinner" class="spinner" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="2" stroke-dasharray="20" stroke-dashoffset="5"/></svg>
+          <span id="btn-text">✦ Generate Briefing</span>
+        </button>
+      </div>
+      <div id="briefing-error"></div>
+      <div id="briefing-output">
+        <div class="briefing-meta">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6" stroke="#1a4fa0" stroke-width="1.5"/><path d="M7 6v4M7 4.5v.5" stroke="#1a4fa0" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Generated by Claude AI · Based on <span id="briefing-count">0</span> submissions · <span id="briefing-time"></span>
+        </div>
+        <div class="briefing-content" id="briefing-text"></div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<script>
+const COHORT_ID = 'EO-KE-2027-001';
+const CORRECT_PW = 'EO-KE-2027-001';
+let submissionsData = [];
+
+// ----- AUTH -----
+function checkPassword() {
+  const pw = document.getElementById('pw-input').value.trim();
+  if (pw === CORRECT_PW) {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    loadData();
+  } else {
+    document.getElementById('login-error').style.display = 'block';
+    document.getElementById('pw-input').value = '';
+    document.getElementById('pw-input').focus();
+  }
+}
+document.getElementById('pw-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') checkPassword();
+});
+
+function logout() {
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('pw-input').value = '';
+  document.getElementById('login-error').style.display = 'none';
+}
+
+// ----- DATA LOAD -----
+async function loadData() {
+  showLoading('Loading cohort data…');
+  try {
+    const res = await fetch('/api/facilitator-data', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'data', cohortId: COHORT_ID, password: CORRECT_PW })
+    });
+    const json = await res.json();
+    if (!json.success) throw new Error(json.error || 'Failed to load data');
+    submissionsData = json.submissions || [];
+    renderDashboard(submissionsData);
+  } catch (err) {
+    console.error(err);
+    renderError(err.message);
+  } finally {
+    hideLoading();
+  }
+}
+
+// ----- RENDER -----
+function renderDashboard(subs) {
+  if (subs.length === 0) {
+    renderEmpty();
+    return;
+  }
+
+  // Stats
+  document.getElementById('stat-submissions').textContent = subs.length;
+
+  const confs = subs.map(s => parseFloat(s.AIConfidence || 0)).filter(v => v > 0);
+  const avgConf = confs.length ? (confs.reduce((a,b) => a+b, 0) / confs.length).toFixed(1) : '–';
+  document.getElementById('stat-avg-confidence').textContent = avgConf;
+
+  const sectors = [...new Set(subs.map(s => s.Sector).filter(Boolean))];
+  document.getElementById('stat-sectors').textContent = sectors.length;
+
+  const usingAI = subs.filter(s => s.AIStage && parseInt(s.AIStage) >= 2).length;
+  document.getElementById('stat-ai-using').textContent = usingAI;
+
+  // Stage breakdown
+  renderStageChart(subs);
+
+  // Sector chart
+  renderSectorChart(subs);
+
+  // Readiness (placeholder — real data depends on ReadinessResponses having scores)
+  renderReadinessPlaceholder(subs);
+
+  // Participants table
+  renderTable(subs);
+}
+
+function renderStageChart(subs) {
+  const labels = {
+    '1': 'Stage 1 · Curious',
+    '2': 'Stage 2 · Experimenting',
+    '3': 'Stage 3 · Integrating',
+    '4': 'Stage 4 · Transforming'
+  };
+  const colors = { '1': 'style="background:#a05c00"', '2': 'style="background:#1a4fa0"', '3': 'style="background:#1a7a5e"', '4': 'style="background:#5b2da0"' };
+  const counts = {};
+  subs.forEach(s => { const k = s.AIStage || '1'; counts[k] = (counts[k]||0)+1; });
+  const max = Math.max(...Object.values(counts), 1);
+
+  let html = '';
+  ['1','2','3','4'].forEach(k => {
+    const n = counts[k] || 0;
+    const pct = Math.round(n / subs.length * 100);
+    const w = Math.round(n / max * 100);
+    html += `<div class="bar-row">
+      <div class="bar-label">${labels[k]}</div>
+      <div class="bar-track"><div class="bar-fill" ${colors[k]} style="width:${w}%;background:inherit"></div></div>
+      <div class="bar-val">${n} <span style="color:#aaa;font-weight:400">(${pct}%)</span></div>
+    </div>`;
+  });
+  // Fix: build using inline style properly
+  let html2 = '';
+  const colorMap = { '1':'#a05c00','2':'#1a4fa0','3':'#1a7a5e','4':'#5b2da0' };
+  ['1','2','3','4'].forEach(k => {
+    const n = counts[k] || 0;
+    const pct = Math.round(n / subs.length * 100);
+    const w = Math.round(n / max * 100);
+    html2 += `<div class="bar-row">
+      <div class="bar-label">${labels[k]}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${w}%;background:${colorMap[k]}"></div></div>
+      <div class="bar-val">${n} <span style="color:#aaa;font-weight:400">(${pct}%)</span></div>
+    </div>`;
+  });
+  document.getElementById('stage-chart').innerHTML = html2;
+}
+
+function renderSectorChart(subs) {
+  const counts = {};
+  subs.forEach(s => { const k = s.Sector || 'Unknown'; counts[k] = (counts[k]||0)+1; });
+  const sorted = Object.entries(counts).sort((a,b) => b[1]-a[1]);
+  const max = sorted[0]?.[1] || 1;
+  const palette = ['#0F2D5A','#1a3f73','#234f8a','#2d5fa0','#3870b8','#4480cc'];
+
+  let html = '';
+  sorted.forEach(([label, n], i) => {
+    const pct = Math.round(n / subs.length * 100);
+    const w = Math.round(n / max * 100);
+    html += `<div class="bar-row">
+      <div class="bar-label">${label}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${w}%;background:${palette[i%palette.length]}"></div></div>
+      <div class="bar-val">${n} <span style="color:#aaa;font-weight:400">(${pct}%)</span></div>
+    </div>`;
+  });
+  if (!html) html = '<div class="empty-state"><div class="empty-icon">🏢</div>No data yet</div>';
+  document.getElementById('sector-chart').innerHTML = html;
+}
+
+function renderReadinessPlaceholder(subs) {
+  // Confidence scores by dimension — using AIConfidence as a proxy until full readiness data is available
+  const dims = [
+    { key: 'Strategy', label: 'AI Strategy & Vision' },
+    { key: 'Data', label: 'Data & Infrastructure' },
+    { key: 'People', label: 'People & Culture' },
+    { key: 'Governance', label: 'Governance & Risk' },
+    { key: 'Process', label: 'Process & Operations' },
+  ];
+
+  // Fall back to overall confidence if dimension scores aren't available yet
+  const avgConf = subs.map(s => parseFloat(s.AIConfidence||0)).filter(v=>v>0);
+  const overall = avgConf.length ? avgConf.reduce((a,b)=>a+b,0)/avgConf.length : 0;
+  const maxScore = 5;
+
+  // We'll render a note since dimension scores come from XampliReadinessResponses, not XampliSubmissions
+  let html = `<div style="margin-bottom:14px;padding:10px 14px;background:var(--amber-bg);border-radius:8px;font-size:12px;color:var(--amber);">
+    ℹ Dimension scores are computed from the Readiness Assessment responses. The chart below shows overall AI confidence as a proxy until dimension data loads via the AI briefing.
+  </div>`;
+
+  // Show overall confidence across the group as a simple bar
+  html += `<div class="bar-row">
+    <div class="bar-label">Overall AI Confidence</div>
+    <div class="bar-track"><div class="bar-fill" style="width:${Math.round(overall/maxScore*100)}%;background:var(--navy)"></div></div>
+    <div class="bar-val">${overall.toFixed(1)} / 5</div>
+  </div>`;
+
+  const orgSizes = {};
+  subs.forEach(s => { const k = s.OrgSize || 'Unknown'; orgSizes[k] = (orgSizes[k]||0)+1; });
+  const sortedSizes = Object.entries(orgSizes).sort((a,b)=>b[1]-a[1]);
+  const palette2 = ['#0F2D5A','#1a3f73','#234f8a','#C0392B','#5b2da0'];
+  if (sortedSizes.length) {
+    html += `<div style="margin-top:16px;margin-bottom:8px;font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;">Organisation Size Mix</div>`;
+    sortedSizes.forEach(([label, n], i) => {
+      const w = Math.round(n / subs.length * 100);
+      html += `<div class="bar-row">
+        <div class="bar-label">${label}</div>
+        <div class="bar-track"><div class="bar-fill" style="width:${w}%;background:${palette2[i%palette2.length]}"></div></div>
+        <div class="bar-val">${n}</div>
+      </div>`;
+    });
+  }
+
+  document.getElementById('readiness-chart').innerHTML = html;
+}
+
+function renderTable(subs) {
+  const stageLabels = { '1':'Curious','2':'Experimenting','3':'Integrating','4':'Transforming' };
+  const stageClass = { '1':'stage-1','2':'stage-2','3':'stage-3','4':'stage-4' };
+
+  let html = '';
+  subs.forEach(s => {
+    const name = [s.FirstName, s.LastName].filter(Boolean).join(' ') || '—';
+    const role = [s.JobTitle, s.Organisation].filter(Boolean).join(' · ') || '—';
+    const stage = s.AIStage || '1';
+    const conf = s.AIConfidence ? parseFloat(s.AIConfidence).toFixed(1) : '—';
+    const sector = s.Sector || '—';
+
+    // Confidence dots
+    const dots = Array.from({length:5}, (_,i) => {
+      const cls = i < parseFloat(s.AIConfidence||0) ? 'score-seg filled' : 'score-seg';
+      return `<div class="${cls}"></div>`;
+    }).join('');
+
+    html += `<tr>
+      <td><strong>${escHtml(name)}</strong></td>
+      <td style="color:var(--text-muted)">${escHtml(role)}</td>
+      <td><span class="stage-pill ${stageClass[stage]||'stage-1'}">${stageLabels[stage]||stage}</span></td>
+      <td><div class="score-bar">${dots} <span style="font-size:11px;color:var(--text-muted);margin-left:4px">${conf}</span></div></td>
+      <td style="font-size:12px">${escHtml(sector)}</td>
+    </tr>`;
+  });
+
+  document.getElementById('participant-table-body').innerHTML = html || '<tr><td colspan="5"><div class="empty-state"><div class="empty-icon">👤</div>No participants yet</div></td></tr>';
+}
+
+function renderEmpty() {
+  ['stage-chart','sector-chart','readiness-chart'].forEach(id => {
+    document.getElementById(id).innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div>No submissions yet</div>';
+  });
+  document.getElementById('stat-submissions').textContent = '0';
+  document.getElementById('stat-avg-confidence').textContent = '–';
+  document.getElementById('stat-sectors').textContent = '0';
+  document.getElementById('stat-ai-using').textContent = '0';
+  document.getElementById('participant-table-body').innerHTML = '<tr><td colspan="5"><div class="empty-state"><div class="empty-icon">📭</div>No submissions yet — check back after participants complete the pre-work.</div></td></tr>';
+}
+
+function renderError(msg) {
+  document.getElementById('participant-table-body').innerHTML = `<tr><td colspan="5"><div class="empty-state" style="color:var(--red)"><div class="empty-icon">⚠️</div>Error loading data: ${escHtml(msg)}</div></td></tr>`;
+}
+
+// ----- AI BRIEFING -----
+async function generateBriefing() {
+  const btn = document.getElementById('gen-btn');
+  const spinner = document.getElementById('btn-spinner');
+  const btnText = document.getElementById('btn-text');
+  const output = document.getElementById('briefing-output');
+  const errDiv = document.getElementById('briefing-error');
+
+  btn.disabled = true;
+  spinner.style.display = 'block';
+  btnText.textContent = 'Generating…';
+  output.style.display = 'none';
+  errDiv.style.display = 'none';
+
+  try {
+    const res = await fetch('/api/facilitator-data', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'analyse', cohortId: COHORT_ID, password: CORRECT_PW })
+    });
+    const json = await res.json();
+    if (!json.success) throw new Error(json.error || 'Analysis failed');
+
+    document.getElementById('briefing-count').textContent = json.participantCount || submissionsData.length;
+    document.getElementById('briefing-time').textContent = new Date().toLocaleString('en-GB', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
+    document.getElementById('briefing-text').innerHTML = markdownToHtml(json.briefing);
+    output.style.display = 'block';
+
+  } catch (err) {
+    errDiv.style.display = 'block';
+    errDiv.textContent = '⚠ ' + (err.message || 'Something went wrong generating the briefing.');
+  } finally {
+    btn.disabled = false;
+    spinner.style.display = 'none';
+    btnText.textContent = '↻ Regenerate Briefing';
+  }
+}
+
+// ----- HELPERS -----
+function markdownToHtml(md) {
+  return md
+    .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+    .replace(/^### (.+)$/gm, '<h3 style="font-size:15px;font-weight:600;color:var(--navy);margin:14px 0 6px;">$1</h3>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/^- (.+)$/gm, '<li>$1</li>')
+    .replace(/(<li>.*<\/li>\n?)+/g, m => '<ul>' + m + '</ul>')
+    .replace(/\n\n/g, '</p><p>')
+    .replace(/^(?!<[hul])/gm, '')
+    .split('\n').map(line => {
+      if (!line.startsWith('<')) return line ? `<p>${line}</p>` : '';
+      return line;
+    }).join('\n');
+}
+
+function escHtml(str) {
+  return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function showLoading(msg) {
+  document.getElementById('loading-text').textContent = msg || 'Loading…';
+  document.getElementById('loading-overlay').classList.add('show');
+}
+function hideLoading() {
+  document.getElementById('loading-overlay').classList.remove('show');
+}
+</script>
+</body>
+</html>
