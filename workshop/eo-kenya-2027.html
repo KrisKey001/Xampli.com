@@ -413,6 +413,7 @@ function renderStep() {
           <div class="field"><label>Your role / title</label><input id="f_role" value="${state.about.role}" placeholder="e.g. CEO, COO, Head of Digital"></div>
         </div>
         <div class="field"><label>Company / organisation name</label><input id="f_company" value="${state.about.company}" placeholder="Organisation name"></div>
+        <div class="field"><label>Your email address</label><input id="f_email" type="email" value="${state.about.email||''}" placeholder="you@yourcompany.com"></div>
         <div class="field-row">
           <div class="field"><label>Sector</label><select id="f_sector"><option value="">Select sector…</option>${SECTORS.map(s=>`<option value="${s}"${state.about.sector===s?' selected':''}>${s}</option>`).join('')}</select></div>
           <div class="field"><label>Organisation size</label><select id="f_orgsize"><option value="">Number of employees…</option>${ORG_SIZES.map(s=>`<option value="${s}"${state.about.orgSize===s?' selected':''}>${s}</option>`).join('')}</select></div>
@@ -422,10 +423,12 @@ function renderStep() {
       const name=document.getElementById('f_name').value.trim();
       const role=document.getElementById('f_role').value.trim();
       const company=document.getElementById('f_company').value.trim();
+      const email=document.getElementById('f_email').value.trim();
       const sector=document.getElementById('f_sector').value;
       const orgSize=document.getElementById('f_orgsize').value;
-      if(!name||!role||!company||!sector||!orgSize){alert('Please complete all fields to continue.');return;}
-      state.about={name,role,company,sector,orgSize};
+      if(!name||!role||!company||!email||!sector||!orgSize){alert('Please complete all fields to continue.');return;}
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){alert('Please enter a valid email address.');return;}
+      state.about={name,role,company,email,sector,orgSize};
       goTo(2);
     },'Continue →','Step 2 of 6'));
     main.appendChild(card);
