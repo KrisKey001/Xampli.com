@@ -61,7 +61,21 @@ module.exports = async function handler(req, res) {
           Organisation: body.organisation,
           Email: body.email,
           ConsentGiven: body.consent,
-          SubmittedAt: new Date().toISOString()
+          SubmittedAt: new Date().toISOString(),
+          Sector: body.sector,
+          OrgSize: body.orgSize,
+          AIStage: body.aiStage,
+          AIConfidence: body.aiConfidence,
+          AIExistingUse: body.aiExistingUse,
+          ChallengeDescription: body.challengeDescription,
+          ChallengeWhyItMatters: body.challengeWhyItMatters,
+          OutcomeCategory: body.outcomeCategory,
+          Metric: body.metric,
+          BaselineKnown: body.baselineKnown,
+          Baseline: body.baseline,
+          Target: body.target,
+          WorkshopQuestion: body.workshopQuestion,
+          WorkshopContext: body.workshopContext
         }
       })
     });
