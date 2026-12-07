@@ -377,7 +377,7 @@ function renderStep() {
         </div>
         <div class="welcome-meta">
           <span class="meta-pill">⏱ 15-20 minutes</span>
-          <span class="meta-pill">🔒 Confidential - shared only with your workshop facilitator</span>
+          <span class="meta-pill">🔒 Confidential - used only to prepare your workshop</span>
         </div>
       </div>
       <div class="card">
@@ -626,8 +626,8 @@ function renderStep() {
         <div style="font-size:14px;color:var(--text);font-style:italic;line-height:1.6;">"${state.workshop.question}"</div>
       </div>
       <div class="consent-box">
-        <div class="consent-text">Your responses will be used by Xampli and the workshop facilitator to prepare and personalise the session. Data is stored securely and will not be shared with third parties outside of this engagement.</div>
-        <label class="consent-check"><input type="checkbox" id="consentBox"${state.consent?' checked':''}><span>I confirm that my answers are accurate and I am happy for this information to be used to prepare and personalise my workshop session.</span></label>
+        <div class="consent-text">Your responses will be used by Xampli and the workshop facilitator to prepare and personalise the session. To generate insights and summaries, response data may be processed using AI tools on our behalf. Data is stored securely in Microsoft SharePoint and will not be shared with any third parties outside of this engagement.</div>
+        <label class="consent-check"><input type="checkbox" id="consentBox"${state.consent?' checked':''}><span>I confirm that my answers are accurate and I am happy for this information to be used to prepare and personalise my workshop session, including AI-assisted analysis.</span></label>
       </div>`;
 
     const submitBtn = document.createElement('button');
