@@ -37,12 +37,14 @@ module.exports = async function handler(req, res) {
     const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
 
     // --- Fetch submissions for cohort ---
+    // Fetch all items and filter in JS (avoids Graph filter issues with custom columns)
     const subsRes = await fetch(
-      `https://graph.microsoft.com/v1.0/sites/${siteId}/lists/XampliSubmissions/items?$expand=fields&$filter=fields/CohortId eq '${cohortId}'&$top=100`,
+      `https://graph.microsoft.com/v1.0/sites/${siteId}/lists/XampliSubmissions/items?$expand=fields&$top=200`,
       { headers }
     );
     const subsData = await subsRes.json();
-    const submissions = (subsData.value || []).map(i => i.fields);
+    const allSubmissions = (subsData.value || []).map(i => i.fields);
+    const submissions = allSubmissions.filter(s => s.CohortId === cohortId);
 
     if (action === 'data') {
       // Return raw structured data for dashboard
@@ -56,11 +58,11 @@ module.exports = async function handler(req, res) {
 
       // --- Fetch readiness responses ---
       const readinessRes = await fetch(
-        `https://graph.microsoft.com/v1.0/sites/${siteId}/lists/XampliReadinessResponses/items?$expand=fields&$filter=fields/CohortId eq '${cohortId}'&$top=200`,
+        `https://graph.microsoft.com/v1.0/sites/${siteId}/lists/XampliReadinessResponses/items?$expand=fields&$top=500`,
         { headers }
       );
       const readinessData = await readinessRes.json();
-      const readinessItems = (readinessData.value || []).map(i => i.fields);
+      const readinessItems = (readinessData.value || []).map(i => i.fields).filter(r => r.CohortId === cohortId);
 
       // Build prompt
       const participantSummaries = submissions.map((s, idx) => {
