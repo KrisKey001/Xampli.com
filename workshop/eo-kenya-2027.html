@@ -261,14 +261,14 @@ const STEPS = [
 ];
 
 const DIMENSIONS = [
-  {code:'SA',name:'Strategy Alignment',qs:['AI is part of our formal business strategy','Senior leadership actively sponsors AI initiatives']},
-  {code:'LO',name:'Leadership Ownership',qs:['Leaders understand AI enough to make investment decisions','There is a named owner responsible for AI outcomes']},
-  {code:'DF',name:'Data Foundations',qs:['We have reliable, accessible data for AI to use','Data quality is actively managed and measured']},
-  {code:'TE',name:'Technology Enablement',qs:['Our infrastructure can support AI deployment','We have selected or are evaluating AI platforms']},
-  {code:'WC',name:'Workforce Capability',qs:['Staff are equipped with AI skills relevant to their roles','We have a plan for upskilling our workforce for AI']},
-  {code:'ES',name:'Execution Structure',qs:['We have clear processes for running AI projects','AI initiatives have defined owners, timelines and budgets']},
-  {code:'GA',name:'Governance Awareness',qs:['We have considered AI risks, ethics and compliance','There are guidelines for responsible AI use in our organisation']},
-  {code:'VR',name:'Value Realisation Discipline',qs:['AI projects are measured against business outcomes','We track and report the value AI delivers']}
+  {code:'SA',name:'Strategy Alignment',qs:['Technology and AI feature in our business strategy or planning','Our senior leaders are actively behind our technology direction']},
+  {code:'LO',name:'Leadership Ownership',qs:['Our leaders feel confident enough to make decisions about AI investment','Someone in our business is clearly responsible for making AI work']},
+  {code:'DF',name:'Data Foundations',qs:['We have good, accessible data that could power smarter tools','We actively manage the quality of the data our business relies on']},
+  {code:'TE',name:'Technology Enablement',qs:['Our current systems and infrastructure could support new technology','We have identified or are actively looking at AI platforms or tools']},
+  {code:'WC',name:'Workforce Capability',qs:['Our people have the skills they need to work alongside new technology','We have a plan for helping our team grow into the skills AI requires']},
+  {code:'ES',name:'Execution Structure',qs:['We have a clear way of running and managing technology projects','When we start a project, there is a named owner, a timeline and a budget']},
+  {code:'GA',name:'Governance Awareness',qs:['We have thought about the risks and ethical questions that come with AI','We have guidelines in place for how AI should and should not be used in our business']},
+  {code:'VR',name:'Value Realisation Discipline',qs:['We measure whether our technology investments actually deliver results','We track and share the business value that technology brings us']}
 ];
 
 const ADOPTION_STAGES = [
@@ -366,14 +366,13 @@ function renderStep() {
         <div class="welcome-meta">
           <span class="meta-pill">⏱ 15–20 minutes</span>
           <span class="meta-pill">🔒 Confidential</span>
-          <span class="meta-pill">Entrepreneurs' Organization Kenya</span>
         </div>
       </div>
       <div class="card">
         <div class="card-title" style="font-size:18px;">What we'll cover</div>
-        <div class="card-sub">We'll ask you about your role, your organisation's current AI starting point, one business challenge you'd like AI to help with, and your readiness across eight key dimensions of the Xampli framework.</div>
+        <div class="card-sub">Five short sections covering you and your business, where you are on AI today, one real problem you'd like technology to help solve, and how ready your business is to move forward. Not every challenge needs AI - sometimes the right answer is a simpler process, better data, or building the right skills in your team. Let's find out together what fits.</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:28px;">
-          ${['About you','Your AI starting point','A business challenge','Readiness scan','Your workshop question'].map((t,i)=>`
+          ${['About you','Your AI starting point','A business challenge','Readiness check','Your workshop question'].map((t,i)=>`
             <div style="display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--border-light);border-radius:8px;font-size:13px;">
               <span style="width:24px;height:24px;background:var(--navy);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0;">${i+1}</span>
               <span>${t}</span>
@@ -381,7 +380,7 @@ function renderStep() {
         </div>
         <div id="welcomeBtnRow"></div>
       </div>`;
-    document.getElementById('welcomeBtnRow').appendChild(btnRow(null, ()=>goTo(1), 'Start →', 'Step 1 of 6'));
+    document.getElementById('welcomeBtnRow').appendChild(btnRow(null, ()=>goTo(1), "Let's go →", 'Step 1 of 6'));
   }
 
   else if(s === 1) {
@@ -419,8 +418,8 @@ function renderStep() {
     card.className = 'card';
     card.innerHTML = `
       <div class="card-title">Your AI starting point</div>
-      <div class="card-sub">Help us understand where your organisation is on its AI journey.</div>
-      <div class="section-label">Adoption stage</div>
+      <div class="card-sub">Help us understand where your business is today with AI. There is no right answer - this helps us pitch the workshop at the right level for you.</div>
+      <div class="section-label">Where are you now?</div>
       <div class="stage-grid">
         ${ADOPTION_STAGES.map(a=>`
           <label class="stage-option${state.ai.stage===a.value?' selected':''}" onclick="this.querySelectorAll('input')[0].checked=true;document.querySelectorAll('.stage-option').forEach(x=>x.classList.remove('selected'));this.classList.add('selected');window._aiStage='${a.value}'">
@@ -428,14 +427,14 @@ function renderStep() {
             <div class="stage-option-text"><strong>${a.label}</strong><span>${a.desc}</span></div>
           </label>`).join('')}
       </div>
-      <div style="margin-top:24px;" class="section-label">AI confidence</div>
+      <div style="margin-top:24px;" class="section-label">How confident do you feel about AI?</div>
       <div class="confidence-wrap">
         <input type="range" class="conf-slider" id="confSlider" min="1" max="5" value="${state.ai.confidence}" oninput="document.getElementById('confVal').textContent=this.value">
-        <div class="confidence-labels"><span>1 — Not at all</span><span>5 — Very confident</span></div>
+        <div class="confidence-labels"><span>1 - Not at all</span><span>5 - Very confident</span></div>
         <div class="confidence-value" id="confVal">${state.ai.confidence}</div>
       </div>
       <div style="margin-top:20px;" class="field">
-        <label>AI use at work today (optional)</label>
+        <label>What tools or technology are you using today, if any? (optional)</label>
         <textarea id="f_aiuse" placeholder="e.g. We use Copilot for email drafting, some teams use ChatGPT informally…">${state.ai.existingUse}</textarea>
       </div>`;
     window._aiStage = state.ai.stage;
@@ -453,19 +452,19 @@ function renderStep() {
     card.className = 'card';
     card.innerHTML = `
       <div class="card-title">Your business challenge</div>
-      <div class="card-sub">Identify one specific challenge where AI could make a meaningful difference. This becomes the working example for your session.</div>
+      <div class="card-sub">Pick one real problem in your business that you would genuinely like to focus on first in your company. This becomes the working example for your session. Think about your organisation and bring as much detail as you can - the more specific, the more useful your workshop will be.</div>
       <div class="field-group">
-        <div class="field"><label>Describe the challenge</label><textarea id="f_challenge" placeholder="e.g. Our proposal turnaround time is too slow — we lose deals because competitors respond faster.">${state.challenge.description}</textarea></div>
-        <div class="field"><label>Why does solving it matter?</label><textarea id="f_why" placeholder="e.g. Faster proposals would directly improve our win rate and free up senior time.">${state.challenge.whyItMatters}</textarea></div>
+        <div class="field"><label>Describe the challenge</label><textarea id="f_challenge" placeholder="e.g. Our proposal turnaround time is too slow - we lose deals because competitors respond faster.">${state.challenge.description}</textarea></div>
+        <div class="field"><label>Why does solving it matter to your business?</label><textarea id="f_why" placeholder="e.g. Faster proposals would directly improve our win rate and free up senior time.">${state.challenge.whyItMatters}</textarea></div>
         <div class="section-label" style="margin-top:4px;">Business outcome</div>
-        <div class="field"><label>Category</label><select id="f_outcome"><option value="">Select outcome type…</option>${OUTCOME_CATEGORIES.map(c=>`<option value="${c}"${state.challenge.outcomeCategory===c?' selected':''}>${c}</option>`).join('')}</select></div>
-        <div class="field"><label>Metric you would measure</label><input id="f_metric" value="${state.challenge.metric}" placeholder="e.g. Average proposal turnaround time (days)"></div>
-        <div class="section-label" style="margin-top:4px;">Baseline</div>
+        <div class="field"><label>What type of outcome are you aiming for?</label><select id="f_outcome"><option value="">Select outcome type…</option>${OUTCOME_CATEGORIES.map(c=>`<option value="${c}"${state.challenge.outcomeCategory===c?' selected':''}>${c}</option>`).join('')}</select></div>
+        <div class="field"><label>How would you measure success?</label><input id="f_metric" value="${state.challenge.metric}" placeholder="e.g. Average proposal turnaround time (days)"></div>
+        <div class="section-label" style="margin-top:4px;">Where you are today</div>
         <div class="field-row">
-          <div class="field"><label>Do you know your current baseline?</label><select id="f_bknown"><option value="">Select…</option>${['Yes, exactly','Approximately','No, not yet'].map(v=>`<option value="${v}"${state.challenge.baselineKnown===v?' selected':''}>${v}</option>`).join('')}</select></div>
-          <div class="field"><label>Baseline value (if known)</label><input id="f_baseline" value="${state.challenge.baseline}" placeholder="e.g. 5 days"></div>
+          <div class="field"><label>Do you have a sense of your current numbers?</label><select id="f_bknown"><option value="">Select…</option>${['Yes, exactly','Approximately','No, not yet'].map(v=>`<option value="${v}"${state.challenge.baselineKnown===v?' selected':''}>${v}</option>`).join('')}</select></div>
+          <div class="field"><label>Current number (if you have it)</label><input id="f_baseline" value="${state.challenge.baseline}" placeholder="e.g. 5 days"></div>
         </div>
-        <div class="field"><label>90-day target (what good looks like)</label><input id="f_target" value="${state.challenge.target}" placeholder="e.g. Reduce to 2 days on average"></div>
+        <div class="field"><label>What would good look like in 90 days?</label><input id="f_target" value="${state.challenge.target}" placeholder="e.g. Reduce to 2 days on average"></div>
       </div>`;
     card.appendChild(btnRow(()=>goTo(2), ()=>{
       const description=document.getElementById('f_challenge').value.trim();
@@ -482,7 +481,7 @@ function renderStep() {
   else if(s === 4) {
     const card = document.createElement('div');
     card.className = 'card';
-    card.innerHTML = `<div class="card-title">Readiness scan</div><div class="card-sub">Rate your organisation on each statement below. Use the 1–5 scale (1 = strongly disagree, 5 = strongly agree). Select "Not sure" if you genuinely don't know.</div>`;
+    card.innerHTML = `<div class="card-title">Readiness check</div><div class="card-sub">For each statement below, rate how true it is for your business right now. Use 1 (not true at all) to 5 (completely true). If you genuinely don't know, select "Not sure" - honesty here gives us the most useful picture.</div>`;
 
     DIMENSIONS.forEach(dim => {
       const wrap = document.createElement('div');
@@ -544,11 +543,11 @@ function renderStep() {
     const card = document.createElement('div');
     card.className = 'card';
     card.innerHTML = `
-      <div class="card-title">Your workshop question</div>
-      <div class="card-sub">What is the one question you most want answered or explored during the workshop? This frames the conversation for your business challenge.</div>
+      <div class="card-title">Your question for the room</div>
+      <div class="card-sub">What is the one question you would genuinely like to focus on first in your company? This shapes how we spend our time together and makes the session more useful for you.</div>
       <div class="field-group">
-        <div class="field"><label>Main question</label><textarea id="f_wq" style="min-height:100px;" placeholder="e.g. How do we decide which AI opportunities are worth pursuing first, given our current capabilities?">${state.workshop.question}</textarea></div>
-        <div class="field"><label>Additional context (optional)</label><textarea id="f_ctx" placeholder="Anything else you'd like the facilitator to know in advance.">${state.workshop.context}</textarea></div>
+        <div class="field"><label>What would you most like to leave the workshop knowing?</label><textarea id="f_wq" style="min-height:100px;" placeholder="e.g. How do we decide which AI opportunities are worth pursuing first, given where we are today?">${state.workshop.question}</textarea></div>
+        <div class="field"><label>Anything else you'd like us to know beforehand? (optional)</label><textarea id="f_ctx" placeholder="Any context that would help the facilitator prepare for your session.">${state.workshop.context}</textarea></div>
       </div>`;
     card.appendChild(btnRow(()=>goTo(4), ()=>{
       const question=document.getElementById('f_wq').value.trim();
@@ -569,8 +568,8 @@ function renderStep() {
     const card = document.createElement('div');
     card.className = 'card';
     card.innerHTML = `
-      <div class="card-title">Review your submission</div>
-      <div class="card-sub">Check your answers before submitting. Use the Back button on any step to edit.</div>
+      <div class="card-title">Almost done - check your answers</div>
+      <div class="card-sub">Take a moment to review before you submit. Use the Back button on any step to make changes.</div>
       <div class="review-section">
         <div class="review-section-title">About you</div>
         <div class="review-row"><span class="review-row-label">Name</span><span class="review-row-value">${state.about.name}</span></div>
@@ -582,16 +581,16 @@ function renderStep() {
       <div class="review-section">
         <div class="review-section-title">AI starting point</div>
         <div class="review-row"><span class="review-row-label">Stage</span><span class="review-row-value">${ADOPTION_STAGES.find(a=>a.value===state.ai.stage)?.label||state.ai.stage}</span></div>
-        <div class="review-row"><span class="review-row-label">Confidence</span><span class="review-row-value">${state.ai.confidence} / 5</span></div>
+        <div class="review-row"><span class="review-row-label">AI confidence</span><span class="review-row-value">${state.ai.confidence} / 5</span></div>
       </div>
       <div class="review-section">
         <div class="review-section-title">Business challenge</div>
         <div class="review-row"><span class="review-row-label">Challenge</span><span class="review-row-value" style="max-width:320px;">${state.challenge.description}</span></div>
-        <div class="review-row"><span class="review-row-label">Outcome</span><span class="review-row-value">${state.challenge.outcomeCategory}</span></div>
-        <div class="review-row"><span class="review-row-label">Metric</span><span class="review-row-value">${state.challenge.metric}</span></div>
+        <div class="review-row"><span class="review-row-label">Outcome type</span><span class="review-row-value">${state.challenge.outcomeCategory}</span></div>
+        <div class="review-row"><span class="review-row-label">Success measure</span><span class="review-row-value">${state.challenge.metric}</span></div>
       </div>
       <div class="review-section">
-        <div class="review-section-title">Readiness scan — dimension averages</div>
+        <div class="review-section-title">Readiness check — dimension averages</div>
         <div class="readiness-mini">${readinessSummary.map(r=>`<span class="readiness-mini-item"><strong>${r.code}</strong> ${r.avg}</span>`).join('')}</div>
       </div>
       <div class="review-section">
@@ -600,7 +599,7 @@ function renderStep() {
       </div>
       <div class="consent-box">
         <div class="consent-text">Your responses will be used by Xampli and the workshop facilitator to prepare and personalise the session. Data is stored securely and will not be shared with third parties outside of this engagement.</div>
-        <label class="consent-check"><input type="checkbox" id="consentBox"${state.consent?' checked':''}><span>I confirm my answers are accurate and I consent to this data being used to prepare my workshop session.</span></label>
+        <label class="consent-check"><input type="checkbox" id="consentBox"${state.consent?' checked':''}><span>I confirm that my answers are accurate and I am happy for this information to be used to prepare and personalise my workshop session.</span></label>
       </div>`;
 
     const submitBtn = document.createElement('button');
@@ -698,8 +697,8 @@ function renderStep() {
     card.className = 'card thankyou-card';
     card.innerHTML = `
       <div class="thankyou-icon">✓</div>
-      <div class="thankyou-title">You're all set, ${state.about.name.split(' ')[0]}!</div>
-      <div class="thankyou-sub" style="margin-top:8px;">Thank you for completing your pre-work. Your responses have been received and will help make the AI Leadership Workshop as relevant as possible for you and your business.</div>
+      <div class="thankyou-title">Thank you, ${state.about.name.split(' ')[0]}!</div>
+      <div class="thankyou-sub" style="margin-top:8px;">Your responses have been received. We will use them to make the workshop as useful and relevant as possible for you and your business. We look forward to working with you.</div>
       <div style="margin-top:28px;padding-top:24px;border-top:1px solid var(--border-light);font-size:13px;color:var(--text-muted);">Questions before the workshop? Contact us at <a href="mailto:hello@xampli.com" style="color:var(--navy);">hello@xampli.com</a></div>`;
     main.appendChild(card);
   }
