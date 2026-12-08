@@ -96,23 +96,20 @@ module.exports = async function handler(req, res) {
     const subData = await subRes.json();
     const itemId = subData.id;
     if (itemId) {
-      try {
-        const patchRes = await fetch(`${graphBase}/XampliSubmissions/items/${itemId}/fields`, {
-          method: 'PATCH',
-          headers: {
-            'Authorization': `Bearer ${access_token}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(extendedFields)
-        });
-        if (!patchRes.ok) {
-          const patchErr = await patchRes.json();
-          const msg = patchErr?.error?.message || '';
-          const inner = patchErr?.error?.innerError?.message || '';
-          console.error('Extended fields patch failed:', patchErr?.error?.code, '|', msg, '|', inner);
+      for (const [key, value] of Object.entries(extendedFields)) {
+        try {
+          const patchRes = await fetch(`${graphBase}/XampliSubmissions/items/${itemId}/fields`, {
+            method: 'PATCH',
+            headers: { 'Authorization': `Bearer ${access_token}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ [key]: value })
+          });
+          if (!patchRes.ok) {
+            const patchErr = await patchRes.json();
+            console.error(`Field patch failed [${key}=${JSON.stringify(value)}]:`, patchErr?.error?.code, '|', patchErr?.error?.message);
+          }
+        } catch (patchEx) {
+          console.error(`Field patch exception [${key}]:`, patchEx.message);
         }
-      } catch (patchEx) {
-        console.error('Extended fields patch exception:', patchEx.message);
       }
     }
 
