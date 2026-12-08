@@ -59,6 +59,7 @@ module.exports = async function handler(req, res) {
     };
 
     // Extended fields — written separately so a missing column doesn't block submission
+    // Column names must match SharePoint exactly (case-sensitive)
     const extendedFields = {
       Sector: body.sector,
       OrgSize: body.orgSize,
