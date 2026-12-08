@@ -52,6 +52,14 @@ body{font-family:var(--font);background:var(--off-white);color:var(--text);min-h
 .logout-btn{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:rgba(255,255,255,0.7);border-radius:6px;padding:5px 12px;font-size:12px;cursor:pointer;font-family:var(--font);}
 .logout-btn:hover{background:rgba(255,255,255,0.15);}
 
+/* LOGOUT OVERLAY */
+#logout-overlay{position:fixed;inset:0;background:var(--navy);display:none;align-items:center;justify-content:center;z-index:9999;}
+.logout-box{text-align:center;color:#fff;}
+.logout-icon{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,0.1);border:2px solid rgba(255,255,255,0.3);display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 20px;}
+.logout-title{font-family:var(--font-serif);font-size:26px;margin-bottom:10px;}
+.logout-sub{font-size:14px;color:rgba(255,255,255,0.6);}
+#logout-countdown{font-weight:700;color:#fff;}
+
 /* MAIN */
 .main{max-width:900px;margin:0 auto;padding:32px 20px 80px;}
 
@@ -390,10 +398,19 @@ document.getElementById('pw-input').addEventListener('keydown', e => {
 });
 
 function logout() {
-  document.getElementById('login-screen').style.display = 'flex';
   document.getElementById('app').style.display = 'none';
-  document.getElementById('pw-input').value = '';
-  document.getElementById('login-error').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('logout-overlay').style.display = 'flex';
+  let count = 5;
+  const cd = document.getElementById('logout-countdown');
+  const timer = setInterval(() => {
+    count--;
+    cd.textContent = count;
+    if (count <= 0) {
+      clearInterval(timer);
+      window.location.href = 'https://www.xampli.com';
+    }
+  }, 1000);
 }
 
 // ----- DATA LOAD -----
@@ -423,6 +440,9 @@ function renderDashboard(subs) {
     renderEmpty();
     return;
   }
+
+  // DEBUG — log first submission's field names to console so we can verify SharePoint column names
+  if (subs.length > 0) console.log('SharePoint fields returned:', Object.keys(subs[0]));
 
   // Stats
   document.getElementById('stat-submissions').textContent = subs.length;
