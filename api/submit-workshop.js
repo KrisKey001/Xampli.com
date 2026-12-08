@@ -60,11 +60,12 @@ module.exports = async function handler(req, res) {
 
     // Extended fields — written separately so a missing column doesn't block submission
     // Column names must match SharePoint exactly (case-sensitive)
+    const toNum = v => { const n = parseFloat(v); return isNaN(n) ? null : n; };
     const extendedFields = {
       Sector: body.sector,
       OrgSize: body.orgSize,
       AIStage: body.aiStage,
-      AIConfidence: body.aiConfidence,
+      AIConfidence: toNum(body.aiConfidence),
       AIExistingUse: body.aiExistingUse,
       ChallengeDescription: body.challengeDescription,
       ChallengeWhyItMatters: body.challengeWhyItMatters,
