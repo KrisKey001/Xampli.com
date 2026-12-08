@@ -74,7 +74,7 @@ module.exports = async function handler(req, res) {
       Baseline: body.baseline,
       Target: body.target,
       WorkshopQuestion: body.workshopQuestion,
-      WorkshopContext: body.workshopContext
+      WorkshopConsent: body.workshopContext
     };
 
     const subRes = await fetch(`${graphBase}/XampliSubmissions/items`, {
@@ -106,7 +106,7 @@ module.exports = async function handler(req, res) {
         });
         if (!patchRes.ok) {
           const patchErr = await patchRes.json();
-          console.error('Extended fields patch failed (columns may not exist in SharePoint):', JSON.stringify(patchErr));
+          console.error('Extended fields patch failed:', patchErr?.error?.code, '|', patchErr?.error?.message);
         }
       } catch (patchEx) {
         console.error('Extended fields patch exception:', patchEx.message);
