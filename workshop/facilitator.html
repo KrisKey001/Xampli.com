@@ -442,7 +442,6 @@ function renderDashboard(subs) {
   }
 
   // DEBUG — log first submission's field names to console so we can verify SharePoint column names
-  if (subs.length > 0) console.log('SharePoint fields returned:', Object.keys(subs[0]));
 
   // Stats
   document.getElementById('stat-submissions').textContent = subs.length;
