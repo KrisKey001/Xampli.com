@@ -74,7 +74,7 @@ module.exports = async function handler(req, res) {
       Baseline: body.baseline,
       Target: body.target,
       WorkshopQuestion: body.workshopQuestion,
-      WorkshopConsent: body.workshopContext
+      WorkshopContext: body.workshopContext
     };
 
     const subRes = await fetch(`${graphBase}/XampliSubmissions/items`, {
@@ -106,7 +106,9 @@ module.exports = async function handler(req, res) {
         });
         if (!patchRes.ok) {
           const patchErr = await patchRes.json();
-          console.error('Extended fields patch failed:', patchErr?.error?.code, '|', patchErr?.error?.message);
+          const msg = patchErr?.error?.message || '';
+          const inner = patchErr?.error?.innerError?.message || '';
+          console.error('Extended fields patch failed:', patchErr?.error?.code, '|', msg, '|', inner);
         }
       } catch (patchEx) {
         console.error('Extended fields patch exception:', patchEx.message);
