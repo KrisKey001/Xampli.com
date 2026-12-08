@@ -43,46 +43,73 @@ module.exports = async function handler(req, res) {
     const graphBase = `https://graph.microsoft.com/v1.0/sites/${siteId}/lists`;
     const submissionId = crypto.randomUUID();
 
+    // Core fields — these columns must exist in SharePoint
+    const coreFields = {
+      Title: submissionId,
+      SubmissionId: submissionId,
+      CohortId: body.cohortId,
+      TenantId: body.tenantId,
+      FirstName: body.firstName,
+      LastName: body.lastName,
+      JobTitle: body.jobTitle,
+      Organisation: body.organisation,
+      Email: body.email,
+      ConsentGiven: body.consent,
+      SubmittedAt: new Date().toISOString()
+    };
+
+    // Extended fields — written separately so a missing column doesn't block submission
+    const extendedFields = {
+      Sector: body.sector,
+      OrgSize: body.orgSize,
+      AIStage: body.aiStage,
+      AIConfidence: body.aiConfidence,
+      AIExistingUse: body.aiExistingUse,
+      ChallengeDescription: body.challengeDescription,
+      ChallengeWhyItMatters: body.challengeWhyItMatters,
+      OutcomeCategory: body.outcomeCategory,
+      Metric: body.metric,
+      BaselineKnown: body.baselineKnown,
+      Baseline: body.baseline,
+      Target: body.target,
+      WorkshopQuestion: body.workshopQuestion,
+      WorkshopContext: body.workshopContext
+    };
+
     const subRes = await fetch(`${graphBase}/XampliSubmissions/items`, {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${access_token}`,
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({
-        fields: {
-          Title: submissionId,
-          SubmissionId: submissionId,
-          CohortId: body.cohortId,
-          TenantId: body.tenantId,
-          FirstName: body.firstName,
-          LastName: body.lastName,
-          JobTitle: body.jobTitle,
-          Organisation: body.organisation,
-          Email: body.email,
-          ConsentGiven: body.consent,
-          SubmittedAt: new Date().toISOString(),
-          Sector: body.sector,
-          OrgSize: body.orgSize,
-          AIStage: body.aiStage,
-          AIConfidence: body.aiConfidence,
-          AIExistingUse: body.aiExistingUse,
-          ChallengeDescription: body.challengeDescription,
-          ChallengeWhyItMatters: body.challengeWhyItMatters,
-          OutcomeCategory: body.outcomeCategory,
-          Metric: body.metric,
-          BaselineKnown: body.baselineKnown,
-          Baseline: body.baseline,
-          Target: body.target,
-          WorkshopQuestion: body.workshopQuestion,
-          WorkshopContext: body.workshopContext
-        }
-      })
+      body: JSON.stringify({ fields: coreFields })
     });
 
     if (!subRes.ok) {
       const err = await subRes.json();
       return res.status(500).json({ error: 'Submission write failed', detail: err });
+    }
+
+    // Try to patch extended fields — log failures but don't block the submission
+    const subData = await subRes.json();
+    const itemId = subData.id;
+    if (itemId) {
+      try {
+        const patchRes = await fetch(`${graphBase}/XampliSubmissions/items/${itemId}/fields`, {
+          method: 'PATCH',
+          headers: {
+            'Authorization': `Bearer ${access_token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(extendedFields)
+        });
+        if (!patchRes.ok) {
+          const patchErr = await patchRes.json();
+          console.error('Extended fields patch failed (columns may not exist in SharePoint):', JSON.stringify(patchErr));
+        }
+      } catch (patchEx) {
+        console.error('Extended fields patch exception:', patchEx.message);
+      }
     }
 
     for (const [code, value] of Object.entries(body.readiness || {})) {
