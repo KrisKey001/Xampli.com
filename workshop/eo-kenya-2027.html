@@ -463,14 +463,15 @@ function renderStep() {
       </div>
       <div class="card">
         <div class="card-title" style="font-size:18px;">What we'll cover</div>
-        <div class="card-sub">Five short sections and a quick review - each one helps us understand where you are and what matters most to you.</div>
+        <div class="card-sub">Six short steps - each one helps us understand where you are and what matters most to you.</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px;">
           ${[
             ['About you','Your role, business and sector'],
             ['Your AI starting point','Where your business is on the AI journey'],
             ['A business challenge','One real problem you\'d like technology to help solve'],
             ['Readiness check','Eight areas of AI readiness, in your honest view'],
-            ['Your question','What you most want to walk away with']
+            ['Your question','What you most want to walk away with'],
+            ['Review and submit','Check your answers, then send them to us']
           ].map(([t,sub],i)=>`
             <div style="display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border:1px solid var(--border-light);border-radius:8px;">
               <span style="width:22px;height:22px;background:var(--navy);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0;margin-top:1px;">${i+1}</span>
@@ -500,6 +501,10 @@ function renderStep() {
     }, "Let's begin →", ''));
     if(window._gateMsg) { showFieldError('f_code', window._gateMsg); }
     window._gateMsg = '';
+    const codeBox = document.getElementById('f_code');
+    if(codeBox) codeBox.addEventListener('keydown', (e)=>{
+      if(e.key === 'Enter') { e.preventDefault(); document.querySelector('#welcomeBtnRow .btn-primary').click(); }
+    });
   }
 
   else if(s === 1) {
