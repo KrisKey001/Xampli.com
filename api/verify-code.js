@@ -21,8 +21,13 @@ module.exports = async function handler(req, res) {
   const body = req.body && typeof req.body === 'object' ? req.body : {};
   const code = typeof body.code === 'string' ? body.code.trim() : '';
 
-  if (!code || code.length > 100 || !safeEqual(code.toLowerCase(), expected.trim().toLowerCase())) {
+  // Ignore spaces and stray quote marks around the saved value (easy to add by accident in a dashboard).
+  const expectedClean = expected.trim().replace(/^["']+|["']+$/g, '').trim();
+
+  if (!code || code.length > 100 || !safeEqual(code.toLowerCase(), expectedClean.toLowerCase())) {
     recordFailure(key);
+    // Lengths only, never the code itself: shows a stray space or a typo without exposing the value.
+    console.error(`verify-code mismatch: typed ${code.length} characters, saved code is ${expectedClean.length} characters`);
     return res.status(401).json({ error: 'That code is not right. Please check your invitation and try again.' });
   }
 
