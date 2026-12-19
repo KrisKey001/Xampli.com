@@ -176,22 +176,56 @@ module.exports = async function handler(req, res) {
       }
     }
 
-    for (const [code, value] of Object.entries(body.readiness)) {
-      await fetch(`${graphBase}/XampliReadinessResponses/items`, {
+    // Readiness rows: one Graph $batch call (max 20 per batch) instead of 16 sequential calls.
+    // Any row the batch rejects is retried once on its own, and failures are logged.
+    const rows = Object.entries(body.readiness).map(([code, value]) => ({
+      fields: {
+        Title: `${submissionId}-${code}`,
+        SubmissionId: submissionId,
+        CohortId: body.cohortId,
+        TenantId: TENANT_ID,
+        QuestionCode: code,
+        Score: value === null ? null : value,
+        NotSure: value === null
+      }
+    }));
+    const postRow = async (row) => {
+      const r = await fetch(`${graphBase}/XampliReadinessResponses/items`, {
+        method: 'POST', headers: authHeaders, body: JSON.stringify(row)
+      });
+      return r.ok;
+    };
+    let retry = rows;
+    try {
+      const batchRes = await fetch('https://graph.microsoft.com/v1.0/$batch', {
         method: 'POST',
         headers: authHeaders,
         body: JSON.stringify({
-          fields: {
-            Title: `${submissionId}-${code}`,
-            SubmissionId: submissionId,
-            CohortId: body.cohortId,
-            TenantId: TENANT_ID,
-            QuestionCode: code,
-            Score: value === null ? null : value,
-            NotSure: value === null
-          }
+          requests: rows.map((row, n) => ({
+            id: String(n + 1),
+            method: 'POST',
+            url: `/sites/${siteId}/lists/XampliReadinessResponses/items`,
+            headers: { 'Content-Type': 'application/json' },
+            body: row
+          }))
         })
       });
+      if (batchRes.ok) {
+        const bd = await batchRes.json();
+        const okIds = new Set((bd.responses || []).filter(x => x.status >= 200 && x.status < 300).map(x => x.id));
+        retry = rows.filter((_, n) => !okIds.has(String(n + 1)));
+      } else {
+        console.error('Readiness batch failed:', batchRes.status);
+      }
+    } catch (batchEx) {
+      console.error('Readiness batch exception:', batchEx.message);
+    }
+    for (const row of retry) {
+      try {
+        if (!(await postRow(row))) console.error('Readiness row failed:', row.fields.QuestionCode);
+      } catch (rowEx) {
+        console.error('Readiness row exception:', row.fields.QuestionCode, rowEx.message);
+      }
     }
 
     return res.status(200).json({ success: true, submissionId });
