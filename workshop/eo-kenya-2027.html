@@ -729,18 +729,18 @@ function renderStep() {
     const card = document.createElement('div');
     card.className = 'card';
     card.innerHTML = `
-      <div class="card-title">Your question for the room</div>
-      <div class="card-sub">What is the one question you would genuinely like to focus on first in your company? This shapes how we spend our time together and makes the session more useful for you.</div>
+      <div class="card-title">Your takeaway from the day</div>
+      <div class="card-sub">What is the one thing you would most like to take away? It shapes how we spend our time together. With a larger group we may not reach every individual question, so think of this as your main goal for the day.</div>
       <div class="req-note">* Required</div>
       <div class="field-group">
-        <div class="field"><label>What would you most like to leave the workshop knowing? <span class="req">*</span></label><textarea id="f_wq" style="min-height:100px;" placeholder="e.g. How do we decide which AI opportunities are worth pursuing first, given where we are today?">${state.workshop.question}</textarea></div>
+        <div class="field"><label>Which key takeaway would make this workshop a success for you? <span class="req">*</span></label><textarea id="f_wq" style="min-height:100px;" placeholder="e.g. A clear way to decide which AI opportunities are worth pursuing first in my business.">${state.workshop.question}</textarea></div>
         <div class="field"><label>Anything else you'd like us to know beforehand? (optional)</label><textarea id="f_ctx" placeholder="Any context that would help the facilitator prepare for your session.">${state.workshop.context}</textarea></div>
       </div>`;
     const collectWS=()=>({question:document.getElementById('f_wq').value.trim(),context:document.getElementById('f_ctx').value.trim()});
     card.appendChild(btnRow(()=>{state.workshop=collectWS();goTo(4);}, ()=>{
       clearErrors(card);
       const w=collectWS(); state.workshop=w; save();
-      if(w.question.length<MIN_TEXT||isJunk(w.question)) { failOn([['f_wq','Please tell us what you would most like to take away.']]); return; }
+      if(w.question.length<MIN_TEXT||isJunk(w.question)) { failOn([['f_wq','Please tell us what would make the workshop a success for you.']]); return; }
       goTo(6);
     },'Review & submit →','Step 5 of 6'));
     main.appendChild(card);
