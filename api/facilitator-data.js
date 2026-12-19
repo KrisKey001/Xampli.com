@@ -1,3 +1,5 @@
+const { safeEqual, isBlocked, recordFailure, clientIp } = require('./_pass');
+
 module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
@@ -7,10 +9,22 @@ module.exports = async function handler(req, res) {
 
   const { action, cohortId, password } = req.body || {};
 
-  // Password check
-  if (password !== process.env.FACILITATOR_PASSWORD && password !== 'EO-KE-2027-001') {
+  // Password check: only FACILITATOR_PASSWORD from Vercel is accepted, and access
+  // fails closed if it is not set.
+  const expected = process.env.FACILITATOR_PASSWORD;
+  if (!expected) return res.status(500).json({ error: 'Facilitator access is not configured' });
+
+  const limitKey = 'facilitator:' + clientIp(req);
+  if (isBlocked(limitKey, 10)) {
+    return res.status(429).json({ error: 'Too many attempts. Please wait a few minutes and try again.' });
+  }
+  if (typeof password !== 'string' || !safeEqual(password, expected)) {
+    recordFailure(limitKey);
     return res.status(401).json({ error: 'Unauthorised' });
   }
+
+  // Used by the login screen to check the password without loading any data.
+  if (action === 'login') return res.status(200).json({ success: true });
 
   if (!cohortId) return res.status(400).json({ error: 'cohortId required' });
 

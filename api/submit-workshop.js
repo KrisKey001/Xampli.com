@@ -1,22 +1,80 @@
+const crypto = require('crypto');
+const { checkPass } = require('./_pass');
+
+const COHORTS = ['EO-KE-2027-001'];
+const TENANT_ID = 'XAMPLI';
+
+const text = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+
+// Returns { clean } or { field } naming the first invalid field.
+function validate(body) {
+  if (!body || typeof body !== 'object') return { field: 'body' };
+  if (!COHORTS.includes(body.cohortId)) return { field: 'cohortId' };
+  if (body.consent !== true) return { field: 'consent' };
+  if (body.consentFollowUp !== true) return { field: 'consentFollowUp' };
+
+  const email = text(body.email, 254);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { field: 'email' };
+  const firstName = text(body.firstName, 100);
+  if (!firstName) return { field: 'firstName' };
+
+  const aiConfidence = body.aiConfidence;
+  if (!Number.isInteger(aiConfidence) || aiConfidence < 1 || aiConfidence > 5) return { field: 'aiConfidence' };
+
+  const readiness = {};
+  const entries = Object.entries(body.readiness && typeof body.readiness === 'object' ? body.readiness : {});
+  if (entries.length > 16) return { field: 'readiness' };
+  for (const [k, v] of entries) {
+    if (!/^[A-Z]{2}[1-9]$/.test(k)) return { field: 'readiness' };
+    if (v !== null && !(Number.isInteger(v) && v >= 1 && v <= 5)) return { field: 'readiness' };
+    readiness[k] = v;
+  }
+
+  return {
+    clean: {
+      cohortId: body.cohortId,
+      firstName,
+      lastName: text(body.lastName, 150),
+      jobTitle: text(body.jobTitle, 150),
+      organisation: text(body.organisation, 200),
+      email,
+      sector: text(body.sector, 100),
+      orgSize: text(body.orgSize, 50),
+      aiStage: text(body.aiStage, 50),
+      aiConfidence,
+      aiExistingUse: text(body.aiExistingUse, 2000),
+      challengeDescription: text(body.challengeDescription, 3000),
+      challengeWhyItMatters: text(body.challengeWhyItMatters, 3000),
+      outcomeCategory: text(body.outcomeCategory, 100),
+      metric: text(body.metric, 300),
+      baselineKnown: text(body.baselineKnown, 50),
+      baseline: text(body.baseline, 200),
+      target: text(body.target, 300),
+      workshopQuestion: text(body.workshopQuestion, 3000),
+      workshopContext: text(body.workshopContext, 3000),
+      consentFollowUp: true, // validated above: submission is rejected unless this was true
+      consentQuoting: body.consentQuoting === true,
+      readiness
+    }
+  };
+}
+
 module.exports = async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-xampli-key');
+  res.setHeader('Cache-Control', 'no-store');
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
-  if (req.method === 'OPTIONS') {
-    return res.status(200).end();
+  // The access pass is issued by /api/verify-code after the shared code is entered.
+  if (!process.env.WORKSHOP_TOKEN_SECRET) {
+    console.error('submit-workshop: WORKSHOP_TOKEN_SECRET is not set');
+    return res.status(500).json({ error: 'Submission is not set up yet' });
   }
-
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' });
-  }
-
-  if (req.headers['x-xampli-key'] !== process.env.XAMPLI_API_KEY) {
+  if (!checkPass(req.headers['x-workshop-pass'], process.env.WORKSHOP_TOKEN_SECRET)) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
 
-  const body = req.body;
-  const crypto = require('crypto');
+  const checked = validate(req.body);
+  if (!checked.clean) return res.status(400).json({ error: 'Invalid submission', field: checked.field });
+  const body = checked.clean;
 
   try {
     const tokenRes = await fetch(
@@ -35,37 +93,38 @@ module.exports = async function handler(req, res) {
 
     const tokenData = await tokenRes.json();
     if (!tokenData.access_token) {
-      return res.status(500).json({ error: 'Token fetch failed', detail: tokenData });
+      console.error('Token fetch failed:', tokenData.error, tokenData.error_description);
+      return res.status(500).json({ error: 'Token fetch failed' });
     }
 
     const access_token = tokenData.access_token;
     const siteId = process.env.SHAREPOINT_SITE_ID;
     const graphBase = `https://graph.microsoft.com/v1.0/sites/${siteId}/lists`;
+    const authHeaders = { 'Authorization': `Bearer ${access_token}`, 'Content-Type': 'application/json' };
     const submissionId = crypto.randomUUID();
 
-    // Core fields — these columns must exist in SharePoint
+    // Core fields: these columns must exist in SharePoint.
     const coreFields = {
       Title: submissionId,
       SubmissionId: submissionId,
       CohortId: body.cohortId,
-      TenantId: body.tenantId,
+      TenantId: TENANT_ID,
       FirstName: body.firstName,
       LastName: body.lastName,
       JobTitle: body.jobTitle,
       Organisation: body.organisation,
       Email: body.email,
-      ConsentGiven: body.consent,
+      ConsentGiven: true,
       SubmittedAt: new Date().toISOString()
     };
 
-    // Extended fields — written separately so a missing column doesn't block submission
-    // Column names must match SharePoint exactly (case-sensitive)
-    const toNum = v => { const n = parseFloat(v); return isNaN(n) ? null : n; };
+    // Extended fields: patched separately so a column problem never blocks a submission.
+    // Names are SharePoint internal names (case-sensitive). AIConfidence is a Number column.
     const extendedFields = {
       Sector: body.sector,
       OrgSize: body.orgSize,
       AIStage: body.aiStage,
-      AIConfidence: toNum(body.aiConfidence),
+      AIConfidence: body.aiConfidence,
       AIExistingUse: body.aiExistingUse,
       ChallengeDescription: body.challengeDescription,
       ChallengeWhyItMatters: body.challengeWhyItMatters,
@@ -78,52 +137,55 @@ module.exports = async function handler(req, res) {
       WorkshopContext: body.workshopContext
     };
 
+    // Consent flags: Single line of text columns, kept in their own PATCH so a missing
+    // column here cannot take the extended fields down with it, and vice versa.
+    const consentFields = {
+      ConsentFollowUp: body.consentFollowUp ? 'Yes' : 'No',
+      ConsentQuoting: body.consentQuoting ? 'Yes' : 'No'
+    };
+
     const subRes = await fetch(`${graphBase}/XampliSubmissions/items`, {
       method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${access_token}`,
-        'Content-Type': 'application/json'
-      },
+      headers: authHeaders,
       body: JSON.stringify({ fields: coreFields })
     });
 
     if (!subRes.ok) {
-      const err = await subRes.json();
-      return res.status(500).json({ error: 'Submission write failed', detail: err });
+      const err = await subRes.json().catch(() => ({}));
+      console.error('Submission write failed:', err?.error?.code, '|', err?.error?.message);
+      return res.status(500).json({ error: 'Submission write failed' });
     }
 
-    // Try to patch extended fields — log failures but don't block the submission
     const subData = await subRes.json();
     const itemId = subData.id;
     if (itemId) {
-      try {
-        const patchRes = await fetch(`${graphBase}/XampliSubmissions/items/${itemId}/fields`, {
-          method: 'PATCH',
-          headers: { 'Authorization': `Bearer ${access_token}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify(extendedFields)
-        });
-        if (!patchRes.ok) {
-          const patchErr = await patchRes.json();
-          console.error('Extended fields patch failed:', patchErr?.error?.code, '|', patchErr?.error?.message);
+      for (const [label, fields] of [['Extended fields', extendedFields], ['Consent fields', consentFields]]) {
+        try {
+          const patchRes = await fetch(`${graphBase}/XampliSubmissions/items/${itemId}/fields`, {
+            method: 'PATCH',
+            headers: authHeaders,
+            body: JSON.stringify(fields)
+          });
+          if (!patchRes.ok) {
+            const patchErr = await patchRes.json().catch(() => ({}));
+            console.error(`${label} patch failed:`, patchErr?.error?.code, '|', patchErr?.error?.message);
+          }
+        } catch (patchEx) {
+          console.error(`${label} patch exception:`, patchEx.message);
         }
-      } catch (patchEx) {
-        console.error('Extended fields patch exception:', patchEx.message);
       }
     }
 
-    for (const [code, value] of Object.entries(body.readiness || {})) {
+    for (const [code, value] of Object.entries(body.readiness)) {
       await fetch(`${graphBase}/XampliReadinessResponses/items`, {
         method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${access_token}`,
-          'Content-Type': 'application/json'
-        },
+        headers: authHeaders,
         body: JSON.stringify({
           fields: {
             Title: `${submissionId}-${code}`,
             SubmissionId: submissionId,
             CohortId: body.cohortId,
-            TenantId: body.tenantId,
+            TenantId: TENANT_ID,
             QuestionCode: code,
             Score: value === null ? null : value,
             NotSure: value === null
@@ -135,6 +197,7 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({ success: true, submissionId });
 
   } catch (err) {
-    return res.status(500).json({ error: 'Submission failed', detail: err.message });
+    console.error('Submission failed:', err.message);
+    return res.status(500).json({ error: 'Submission failed' });
   }
 };
