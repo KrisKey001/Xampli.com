@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Xampli: Manage test data</title>
+<style>
+:root{--navy:#0F2D5A;--red:#b3261e;--border:#d9dee6;--bg:#f5f7fa;--text:#1d2733;--muted:#5d6b7c;}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);}
+header{background:var(--navy);color:#fff;padding:14px 24px;display:flex;justify-content:space-between;align-items:center;}
+header b{font-size:16px}
+header a{color:#fff;opacity:.7;font-size:13px;text-decoration:none}
+main{max-width:1100px;margin:24px auto;padding:0 16px 80px}
+.card{background:#fff;border:1px solid var(--border);border-radius:10px;padding:20px;margin-bottom:16px}
+h1{font-size:20px;margin:0 0 6px;color:var(--navy)}
+p{line-height:1.5;margin:6px 0}
+.muted{color:var(--muted);font-size:13px}
+input[type=password],input[type=text]{padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:15px;width:260px;max-width:100%}
+button{padding:9px 14px;border-radius:8px;border:1px solid var(--navy);background:#fff;color:var(--navy);font-size:14px;cursor:pointer}
+button.primary{background:var(--navy);color:#fff}
+button.danger{background:var(--red);border-color:var(--red);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--border);vertical-align:top}
+th{background:#eef2f7;position:sticky;top:0}
+tr.sel{background:#fdecea}
+.err{color:var(--red);font-size:13px;margin-top:8px}
+.ok{color:#1e7a3c;font-size:13px;margin-top:8px}
+.tablewrap{overflow-x:auto;max-height:60vh;overflow-y:auto;border:1px solid var(--border);border-radius:8px}
+.snip{max-width:280px;color:var(--muted)}
+.tag{display:inline-block;padding:1px 7px;border-radius:10px;background:#eef2f7;font-size:11px}
+</style>
+</head>
+<body>
+<header><b>Xampli · Manage test data</b><a href="facilitator.html">← Back to dashboard</a></header>
+<main>
+  <div class="card" id="login">
+    <h1>Facilitator sign-in</h1>
+    <p class="muted">Use the same password as the facilitator dashboard.</p>
+    <div class="bar"><input type="password" id="pw" placeholder="Password" autocomplete="current-password"><button class="primary" id="go">Sign in</button></div>
+    <div class="err" id="loginErr"></div>
+  </div>
+
+  <div id="app" hidden>
+    <div class="card">
+      <h1>Choose what to delete</h1>
+      <p>Tick the rows you want to <b>delete</b>. Anything you leave unticked is kept. Each deleted submission also removes its readiness answers. Deleted items go to the SharePoint recycle bin.</p>
+      <p class="muted">Tip: click "Select all", then untick the ones you want to keep.</p>
+      <div class="bar">
+        <button id="all">Select all</button><button id="none">Select none</button><button id="invert">Invert</button>
+        <button id="backup">Download backup (JSON)</button>
+        <button id="reload">Reload</button>
+        <span class="muted" id="count"></span>
+      </div>
+      <div class="tablewrap"><table><thead><tr><th></th><th>Created</th><th>Name</th><th>Organisation</th><th>Email</th><th>Cohort</th><th>Answers</th><th>Challenge</th></tr></thead><tbody id="rows"></tbody></table></div>
+      <div class="muted" id="orphans" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <h1>Delete</h1>
+      <p id="summary" class="muted">Nothing selected.</p>
+      <div class="bar"><input type="text" id="confirm" placeholder="Type DELETE to confirm" autocomplete="off"><button class="danger" id="del" disabled>Delete selected</button></div>
+      <div id="result"></div>
+    </div>
+  </div>
+</main>
+<script>
+let pw='', data=[], orphanCount=0;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function call(body){
+  const r=await fetch('/api/facilitator-data',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw,...body})});
+  let d={}; try{d=await r.json();}catch(e){}
+  if(!r.ok) throw Object.assign(new Error(d.error||('Error '+r.status)),{status:r.status});
+  return d;
+}
+async function login(){
+  $('loginErr').textContent=''; pw=$('pw').value;
+  if(!pw){$('loginErr').textContent='Please enter the password.';return;}
+  try{ await call({action:'login'}); $('login').hidden=true; $('app').hidden=false; await load(); }
+  catch(e){ pw=''; $('loginErr').textContent=e.status===401?'That password is not right.':e.status===429?'Too many attempts. Please wait a few minutes.':e.message; }
+}
+async function load(){
+  $('rows').innerHTML='<tr><td colspan="8">Loading…</td></tr>';
+  try{
+    const d=await call({action:'admin-list'});
+    data=d.submissions.sort((a,b)=>(b.created||'').localeCompare(a.created||''));
+    orphanCount=d.orphanReadiness||0;
+    render();
+  }catch(e){ $('rows').innerHTML='<tr><td colspan="8" class="err">'+esc(e.message)+'</td></tr>'; }
+}
+function render(){
+  $('rows').innerHTML=data.map((s,i)=>{const f=s.fields;
+    return `<tr data-i="${i}"><td><input type="checkbox" class="pick" data-i="${i}"></td>
+    <td>${esc((s.created||'').replace('T',' ').slice(0,16))}</td>
+    <td>${esc((f.FirstName||'')+' '+(f.LastName||''))}</td><td>${esc(f.Organisation)}</td><td>${esc(f.Email)}</td>
+    <td><span class="tag">${esc(f.CohortId)}</span></td><td>${s.readinessCount}/16</td>
+    <td class="snip">${esc((f.ChallengeDescription||'').slice(0,90))}</td></tr>`;}).join('')||'<tr><td colspan="8">No submissions found.</td></tr>';
+  $('orphans').textContent=orphanCount?`${orphanCount} readiness rows have no matching submission. They will be removed too when you delete.`:'';
+  update();
+}
+function picked(){return [...document.querySelectorAll('.pick:checked')].map(c=>data[+c.dataset.i]);}
+function update(){
+  document.querySelectorAll('tr[data-i]').forEach(tr=>tr.classList.toggle('sel',tr.querySelector('.pick').checked));
+  const p=picked(); $('count').textContent=`${data.length} total · ${p.length} selected to delete · ${data.length-p.length} kept`;
+  $('summary').textContent=p.length?`You are about to delete ${p.length} submission${p.length>1?'s':''} and their readiness answers. ${data.length-p.length} will be kept.`:'Nothing selected.';
+  $('del').disabled=!(p.length && $('confirm').value.trim()==='DELETE');
+}
+document.addEventListener('change',e=>{if(e.target.classList.contains('pick'))update();});
+$('confirm').addEventListener('input',update);
+$('all').onclick=()=>{document.querySelectorAll('.pick').forEach(c=>c.checked=true);update();};
+$('none').onclick=()=>{document.querySelectorAll('.pick').forEach(c=>c.checked=false);update();};
+$('invert').onclick=()=>{document.querySelectorAll('.pick').forEach(c=>c.checked=!c.checked);update();};
+$('reload').onclick=()=>{$('result').innerHTML='';load();};
+$('backup').onclick=()=>{
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='xampli-submissions-backup-'+new Date().toISOString().slice(0,10)+'.json'; a.click();
+};
+$('del').onclick=async()=>{
+  const p=picked(); if(!p.length) return;
+  $('del').disabled=true; $('result').innerHTML='<div class="muted">Deleting…</div>';
+  try{
+    const d=await call({action:'admin-delete',confirm:'DELETE',deleteOrphans:orphanCount>0,submissionIds:p.map(s=>s.fields.SubmissionId)});
+    $('result').innerHTML=`<div class="${d.failed?'err':'ok'}">Deleted ${d.deletedSubmissions} submissions and ${d.deletedReadiness} readiness rows.${d.failed?` ${d.failed} could not be deleted. Reload and try again.`:''}</div>`;
+    $('confirm').value=''; await load();
+  }catch(e){ $('result').innerHTML='<div class="err">'+esc(e.message)+'</div>'; update(); }
+};
+$('go').onclick=login;
+$('pw').addEventListener('keydown',e=>{if(e.key==='Enter')login();});
+</script>
+</body>
+</html>
