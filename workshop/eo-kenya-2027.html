@@ -157,6 +157,13 @@ input[type=range].conf-slider{width:100%;accent-color:var(--navy);cursor:pointer
   .card{padding:20px;}
   .welcome-hero{padding:28px 20px;}
 }
+.req{color:var(--red);margin-left:2px;font-weight:600;}
+.req-note{font-size:12px;color:var(--text-muted);margin:-14px 0 18px;}
+.conf-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;}
+.conf-row .likert-btn{width:100%;height:44px;font-size:14px;}
+.readiness-q.error{border-left:3px solid var(--red);padding-left:10px;}
+.submit-error{font-size:13px;color:var(--red);margin:0 0 12px;}
+.consent-check.error{outline:1px solid var(--red);border-radius:6px;padding:8px;}
 </style>
 </head>
 <body>
@@ -286,23 +293,94 @@ const ADOPTION_STAGES = [
   {value:'scaling',label:'Scaling across the organisation',desc:'AI is being deployed more broadly'},
 ];
 
-const SECTORS = ['Agriculture','Education','Energy','Financial Services','Healthcare','Logistics','Manufacturing','Media & Communications','Professional Services','Real Estate','Retail','Technology','Tourism & Hospitality','Other'];
+const SECTORS = ['Agriculture','Distribution & Trading','Education','Energy','Financial Services','Healthcare','Logistics','Manufacturing','Media & Communications','Professional Services','Real Estate','Retail','Technology','Tourism & Hospitality','Other'];
 const ORG_SIZES = ['1–10','11–50','51–100','101–250','251–500','501–1000','1000+'];
 const OUTCOME_CATEGORIES = ['Productivity & time saving','Revenue growth','Cost reduction','Customer experience','Risk & compliance','Innovation','Talent & culture','Other'];
 
 let state = {
   step: 0,
   about: {name:'',company:'',role:'',sector:'',orgSize:''},
-  ai: {stage:'',confidence:3,existingUse:''},
+  ai: {stage:'',confidence:null,existingUse:''},
   challenge: {description:'',whyItMatters:'',outcomeCategory:'',metric:'',baselineKnown:'',baseline:'',target:''},
   readiness: {},
   workshop: {question:'',context:''},
-  consent: false
+  consents: {data:false,followUp:false,quoting:false}
 };
 try {
   const saved = localStorage.getItem('xampli_eo_draft');
   if(saved) { const d = JSON.parse(saved); if(d.step !== undefined) state = d; }
 } catch(e){}
+if(!state.consents) state.consents = {data:false,followUp:false,quoting:false};
+if(state.ai && state.ai.confidence === undefined) state.ai.confidence = null;
+
+// ----- ACCESS PASS (issued by /api/verify-code, signed on the server) -----
+const PASS_KEY = 'xampli_eo_pass';
+let memPass = null;
+function getPass() {
+  if(memPass && memPass.exp > Date.now() + 60000) return memPass.token;
+  try {
+    const p = JSON.parse(localStorage.getItem(PASS_KEY) || 'null');
+    if(p && p.token && p.exp > Date.now() + 60000) { memPass = p; return p.token; }
+    localStorage.removeItem(PASS_KEY);
+  } catch(e){}
+  return null;
+}
+function setPass(token, exp) {
+  memPass = {token, exp};
+  try { localStorage.setItem(PASS_KEY, JSON.stringify({token, exp})); } catch(e){}
+}
+function clearPass() {
+  memPass = null;
+  try { localStorage.removeItem(PASS_KEY); } catch(e){}
+}
+// A saved draft past the welcome page needs a valid pass; otherwise start at the code box (answers are kept).
+if(state.step > 0 && state.step < 7 && !getPass()) state.step = 0;
+
+// ----- INLINE VALIDATION HELPERS -----
+const MIN_TEXT = 10;
+function isJunk(v) {
+  const t = (v || '').trim().toLowerCase();
+  if(!/[a-z0-9]/.test(t)) return true;
+  if(/^[^a-z0-9]*(x+|n\/?a|nil|none|null|test(ing)?|tbc|tbd|asdf\w*|qwer\w*)[^a-z0-9]*$/.test(t)) return true;
+  if(/^(.)\1{3,}$/.test(t.replace(/[^a-z0-9]/g, ''))) return true;
+  return false;
+}
+function clearOne(id) {
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.classList.remove('error');
+  if(el._err) { el._err.remove(); el._err = null; }
+}
+function clearErrors(root) {
+  (root || document).querySelectorAll('.field-error').forEach(e => e.remove());
+  (root || document).querySelectorAll('.error').forEach(e => { e.classList.remove('error'); e._err = null; });
+}
+function showFieldError(id, msg) {
+  const el = document.getElementById(id);
+  if(!el) return null;
+  clearOne(id);
+  el.classList.add('error');
+  const d = document.createElement('div');
+  d.className = 'field-error';
+  d.textContent = msg;
+  const host = el.closest('.field');
+  if(host) host.appendChild(d); else el.insertAdjacentElement('afterend', d);
+  el._err = d;
+  const clear = () => clearOne(id);
+  el.addEventListener('input', clear, {once:true});
+  el.addEventListener('change', clear, {once:true});
+  return el;
+}
+// errs: list of [elementId, message]. Returns true if anything failed.
+function failOn(errs) {
+  let first = null;
+  errs.forEach(([id, msg]) => { const el = showFieldError(id, msg); if(el && !first) first = el; });
+  if(first) {
+    first.scrollIntoView({behavior:'smooth', block:'center'});
+    try { first.focus({preventScroll:true}); } catch(e){}
+  }
+  return errs.length > 0;
+}
 
 function save() {
   try { localStorage.setItem('xampli_eo_draft', JSON.stringify(state)); } catch(e){}
@@ -311,20 +389,21 @@ function save() {
 function renderProgress() {
   const bar = document.getElementById('progressBar');
   bar.innerHTML = '';
-  STEPS.forEach((s,i) => {
-    if(i > 0) {
+  STEPS.slice(1).forEach((s,idx) => {
+    const n = idx + 1;
+    if(idx > 0) {
       const line = document.createElement('div');
-      line.className = 'step-line' + (i <= state.step ? ' done' : '');
+      line.className = 'step-line' + (n <= state.step ? ' done' : '');
       bar.appendChild(line);
     }
     const node = document.createElement('div');
     node.className = 'step-node';
     const dot = document.createElement('div');
-    const cls = i < state.step ? 'done' : i === state.step ? 'active' : 'todo';
+    const cls = n < state.step ? 'done' : n === state.step ? 'active' : 'todo';
     dot.className = `step-dot ${cls}`;
-    dot.textContent = i < state.step ? '✓' : (i+1);
+    dot.textContent = n < state.step ? '✓' : n;
     const lbl = document.createElement('div');
-    lbl.className = `step-label${i === state.step ? ' active' : ''}`;
+    lbl.className = `step-label${n === state.step ? ' active' : ''}`;
     lbl.textContent = s.label;
     node.appendChild(dot);
     node.appendChild(lbl);
@@ -366,6 +445,7 @@ function renderStep() {
   const s = state.step;
 
   if(s === 0) {
+    const hasPass = !!getPass();
     main.innerHTML = `
       <div class="welcome-hero">
         <div class="welcome-title">AI Leadership Workshop<br>Pre-work</div>
@@ -383,7 +463,7 @@ function renderStep() {
       </div>
       <div class="card">
         <div class="card-title" style="font-size:18px;">What we'll cover</div>
-        <div class="card-sub">Five short sections - each one helps us understand where you are and what matters most to you.</div>
+        <div class="card-sub">Five short sections and a quick review - each one helps us understand where you are and what matters most to you.</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px;">
           ${[
             ['About you','Your role, business and sector'],
@@ -397,9 +477,29 @@ function renderStep() {
               <span><strong style="display:block;font-size:12px;font-weight:600;color:var(--navy);margin-bottom:2px;">${t}</strong><span style="font-size:11px;color:var(--text-muted);line-height:1.4;">${sub}</span></span>
             </div>`).join('')}
         </div>
+        ${hasPass ? '' : `<div class="field" style="max-width:340px;margin-bottom:24px;"><label for="f_code">Access code <span class="req">*</span></label><input id="f_code" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="From your EO invitation"></div>`}
         <div id="welcomeBtnRow"></div>
       </div>`;
-    document.getElementById('welcomeBtnRow').appendChild(btnRow(null, ()=>goTo(1), "Let's begin →", 'Step 1 of 6'));
+    document.getElementById('welcomeBtnRow').appendChild(btnRow(null, async (ev)=>{
+      const btn = ev.currentTarget;
+      clearErrors(main);
+      if(getPass()) { goTo(1); return; }
+      const code = document.getElementById('f_code').value.trim();
+      if(!code) { failOn([['f_code','Please enter the access code from your invitation.']]); return; }
+      const label = btn.textContent;
+      btn.disabled = true; btn.textContent = 'Checking…';
+      try {
+        const res = await fetch('/api/verify-code', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({code})});
+        const data = await res.json().catch(()=>({}));
+        if(res.ok && data.success) { setPass(data.token, data.exp); goTo(1); return; }
+        showFieldError('f_code', data.error || 'That code is not right. Please check your invitation and try again.');
+      } catch(e) {
+        showFieldError('f_code', 'Could not reach the service. Please check your connection and try again.');
+      }
+      btn.disabled = false; btn.textContent = label;
+    }, "Let's begin →", ''));
+    if(window._gateMsg) { showFieldError('f_code', window._gateMsg); }
+    window._gateMsg = '';
   }
 
   else if(s === 1) {
@@ -408,30 +508,40 @@ function renderStep() {
     card.innerHTML = `
       <div class="card-title">About you</div>
       <div class="card-sub">Tell us a little about yourself and your organisation.</div>
+      <div class="req-note">* Required</div>
       <div class="field-group">
         <div class="field-row">
-          <div class="field"><label>Your name</label><input id="f_name" value="${state.about.name}" placeholder="Full name"></div>
-          <div class="field"><label>Your role / title</label><input id="f_role" value="${state.about.role}" placeholder="e.g. CEO, COO, Head of Digital"></div>
+          <div class="field"><label>Your name <span class="req">*</span></label><input id="f_name" value="${state.about.name}" placeholder="Full name"></div>
+          <div class="field"><label>Your role / title <span class="req">*</span></label><input id="f_role" value="${state.about.role}" placeholder="e.g. CEO, COO, Head of Digital"></div>
         </div>
-        <div class="field"><label>Company / organisation name</label><input id="f_company" value="${state.about.company}" placeholder="Organisation name"></div>
-        <div class="field"><label>Your email address</label><input id="f_email" type="email" value="${state.about.email||''}" placeholder="you@yourcompany.com"></div>
+        <div class="field"><label>Company / organisation name <span class="req">*</span></label><input id="f_company" value="${state.about.company}" placeholder="Organisation name"></div>
+        <div class="field"><label>Your email address <span class="req">*</span></label><input id="f_email" type="email" value="${state.about.email||''}" placeholder="you@yourcompany.com"></div>
         <div class="field-row">
-          <div class="field"><label>Sector</label><select id="f_sector"><option value="">Select sector…</option>${SECTORS.map(s=>`<option value="${s}"${state.about.sector===s?' selected':''}>${s}</option>`).join('')}</select></div>
-          <div class="field"><label>Organisation size</label><select id="f_orgsize"><option value="">Number of employees…</option>${ORG_SIZES.map(s=>`<option value="${s}"${state.about.orgSize===s?' selected':''}>${s}</option>`).join('')}</select></div>
+          <div class="field"><label>Sector <span class="req">*</span></label><select id="f_sector"><option value="">Select sector…</option>${SECTORS.map(s=>`<option value="${s}"${state.about.sector===s?' selected':''}>${s}</option>`).join('')}</select></div>
+          <div class="field"><label>Organisation size <span class="req">*</span></label><select id="f_orgsize"><option value="">Number of employees…</option>${ORG_SIZES.map(s=>`<option value="${s}"${state.about.orgSize===s?' selected':''}>${s}</option>`).join('')}</select></div>
         </div>
       </div>`;
-    card.appendChild(btnRow(()=>goTo(0), ()=>{
-      const name=document.getElementById('f_name').value.trim();
-      const role=document.getElementById('f_role').value.trim();
-      const company=document.getElementById('f_company').value.trim();
-      const email=document.getElementById('f_email').value.trim();
-      const sector=document.getElementById('f_sector').value;
-      const orgSize=document.getElementById('f_orgsize').value;
-      if(!name||!role||!company||!email||!sector||!orgSize){alert('Please complete all fields to continue.');return;}
-      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){alert('Please enter a valid email address.');return;}
-      state.about={name,role,company,email,sector,orgSize};
+    const collectAbout = ()=>({
+      name:document.getElementById('f_name').value.trim(),
+      role:document.getElementById('f_role').value.trim(),
+      company:document.getElementById('f_company').value.trim(),
+      email:document.getElementById('f_email').value.trim(),
+      sector:document.getElementById('f_sector').value,
+      orgSize:document.getElementById('f_orgsize').value
+    });
+    card.appendChild(btnRow(()=>{state.about=collectAbout();goTo(0);}, ()=>{
+      clearErrors(card);
+      const a=collectAbout(); state.about=a; save();
+      const errs=[];
+      if(a.name.length<2||isJunk(a.name)) errs.push(['f_name','Please enter your name.']);
+      if(a.role.length<2||isJunk(a.role)) errs.push(['f_role','Please enter your role or title.']);
+      if(a.company.length<2||isJunk(a.company)) errs.push(['f_company','Please enter your organisation name.']);
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a.email)) errs.push(['f_email','Please enter a valid email address.']);
+      if(!a.sector) errs.push(['f_sector','Please choose your sector.']);
+      if(!a.orgSize) errs.push(['f_orgsize','Please choose your organisation size.']);
+      if(failOn(errs)) return;
       goTo(2);
-    },'Continue →','Step 2 of 6'));
+    },'Continue →','Step 1 of 6'));
     main.appendChild(card);
   }
 
@@ -441,31 +551,47 @@ function renderStep() {
     card.innerHTML = `
       <div class="card-title">Your AI starting point</div>
       <div class="card-sub">Help us understand where your business is today with AI. There is no right answer - this helps us pitch the workshop at the right level for you.</div>
-      <div class="section-label">Where are you now?</div>
-      <div class="stage-grid">
+      <div class="req-note">* Required</div>
+      <div class="section-label">Where are you now? <span class="req">*</span></div>
+      <div class="stage-grid" id="stageGrid">
         ${ADOPTION_STAGES.map(a=>`
-          <label class="stage-option${state.ai.stage===a.value?' selected':''}" onclick="this.querySelectorAll('input')[0].checked=true;document.querySelectorAll('.stage-option').forEach(x=>x.classList.remove('selected'));this.classList.add('selected');window._aiStage='${a.value}'">
+          <label class="stage-option${state.ai.stage===a.value?' selected':''}" onclick="this.querySelectorAll('input')[0].checked=true;document.querySelectorAll('.stage-option').forEach(x=>x.classList.remove('selected'));this.classList.add('selected');window._aiStage='${a.value}';clearOne('stageGrid')">
             <input type="radio" name="stage" value="${a.value}"${state.ai.stage===a.value?' checked':''} style="accent-color:var(--navy)">
             <div class="stage-option-text"><strong>${a.label}</strong><span>${a.desc}</span></div>
           </label>`).join('')}
       </div>
-      <div style="margin-top:24px;" class="section-label">How confident do you feel about AI?</div>
+      <div style="margin-top:24px;" class="section-label">How confident do you feel about AI? <span class="req">*</span></div>
       <div class="confidence-wrap">
-        <input type="range" class="conf-slider" id="confSlider" min="1" max="5" value="${state.ai.confidence}" oninput="document.getElementById('confVal').textContent=this.value">
+        <div class="conf-row" id="confRow">${[1,2,3,4,5].map(v=>`<button type="button" class="likert-btn conf-btn${state.ai.confidence===v?' selected':''}" data-v="${v}">${v}</button>`).join('')}</div>
         <div class="confidence-labels"><span>1 - Not at all</span><span>5 - Very confident</span></div>
-        <div class="confidence-value" id="confVal">${state.ai.confidence}</div>
       </div>
       <div style="margin-top:20px;" class="field">
         <label>What tools or technology are you using today, if any? (optional)</label>
         <textarea id="f_aiuse" placeholder="e.g. We use Copilot for email drafting, some teams use ChatGPT informally…">${state.ai.existingUse}</textarea>
       </div>`;
     window._aiStage = state.ai.stage;
-    card.appendChild(btnRow(()=>goTo(1), ()=>{
-      const stage = window._aiStage || document.querySelector('input[name=stage]:checked')?.value;
-      if(!stage){alert('Please select your adoption stage.');return;}
-      state.ai = {stage, confidence: parseInt(document.getElementById('confSlider').value), existingUse: document.getElementById('f_aiuse').value.trim()};
+    card.querySelectorAll('.conf-btn').forEach(b=>{
+      b.onclick=()=>{
+        state.ai.confidence=parseInt(b.dataset.v,10);
+        card.querySelectorAll('.conf-btn').forEach(x=>x.classList.toggle('selected',x===b));
+        clearOne('confRow');
+        save();
+      };
+    });
+    const collectAI = ()=>({
+      stage: window._aiStage || document.querySelector('input[name=stage]:checked')?.value || '',
+      confidence: state.ai.confidence,
+      existingUse: document.getElementById('f_aiuse').value.trim()
+    });
+    card.appendChild(btnRow(()=>{state.ai=collectAI();goTo(1);}, ()=>{
+      clearErrors(card);
+      const ai=collectAI(); state.ai=ai; save();
+      const errs=[];
+      if(!ai.stage) errs.push(['stageGrid','Please choose the stage that fits you best.']);
+      if(!ai.confidence) errs.push(['confRow','Please choose a number from 1 to 5.']);
+      if(failOn(errs)) return;
       goTo(3);
-    },'Continue →','Step 3 of 6'));
+    },'Continue →','Step 2 of 6'));
     main.appendChild(card);
   }
 
@@ -475,12 +601,13 @@ function renderStep() {
     card.innerHTML = `
       <div class="card-title">Your business challenge</div>
       <div class="card-sub">Pick one real problem in your business that you would genuinely like to focus on first in your company. This becomes the working example for your session. Think about your organisation and bring as much detail as you can - the more specific, the more useful your workshop will be.</div>
+      <div class="req-note">* Required</div>
       <div class="field-group">
-        <div class="field"><label>Describe the challenge</label><textarea id="f_challenge" placeholder="e.g. Our proposal turnaround time is too slow - we lose deals because competitors respond faster.">${state.challenge.description}</textarea></div>
-        <div class="field"><label>Why does solving it matter to your business?</label><textarea id="f_why" placeholder="e.g. Faster proposals would directly improve our win rate and free up senior time.">${state.challenge.whyItMatters}</textarea></div>
+        <div class="field"><label>Describe the challenge <span class="req">*</span></label><textarea id="f_challenge" placeholder="e.g. Our proposal turnaround time is too slow - we lose deals because competitors respond faster.">${state.challenge.description}</textarea></div>
+        <div class="field"><label>Why does solving it matter to your business? <span class="req">*</span></label><textarea id="f_why" placeholder="e.g. Faster proposals would directly improve our win rate and free up senior time.">${state.challenge.whyItMatters}</textarea></div>
         <div class="section-label" style="margin-top:4px;">Business outcome</div>
-        <div class="field"><label>What type of outcome are you aiming for?</label><select id="f_outcome"><option value="">Select outcome type…</option>${OUTCOME_CATEGORIES.map(c=>`<option value="${c}"${state.challenge.outcomeCategory===c?' selected':''}>${c}</option>`).join('')}</select></div>
-        <div class="field"><label>How would you measure success?</label><input id="f_metric" value="${state.challenge.metric}" placeholder="e.g. Average proposal turnaround time (days)"></div>
+        <div class="field"><label>What type of outcome are you aiming for? <span class="req">*</span></label><select id="f_outcome"><option value="">Select outcome type…</option>${OUTCOME_CATEGORIES.map(c=>`<option value="${c}"${state.challenge.outcomeCategory===c?' selected':''}>${c}</option>`).join('')}</select></div>
+        <div class="field"><label>How would you measure success? <span class="req">*</span></label><input id="f_metric" value="${state.challenge.metric}" placeholder="e.g. Average proposal turnaround time (days)"></div>
         <div class="section-label" style="margin-top:4px;">Where you are today</div>
         <div class="field-row">
           <div class="field"><label>Do you have a sense of your current numbers?</label><select id="f_bknown"><option value="">Select…</option>${['Yes, exactly','Approximately','No, not yet'].map(v=>`<option value="${v}"${state.challenge.baselineKnown===v?' selected':''}>${v}</option>`).join('')}</select></div>
@@ -488,15 +615,37 @@ function renderStep() {
         </div>
         <div class="field"><label>What would good look like in 90 days?</label><input id="f_target" value="${state.challenge.target}" placeholder="e.g. Reduce to 2 days on average"></div>
       </div>`;
-    card.appendChild(btnRow(()=>goTo(2), ()=>{
-      const description=document.getElementById('f_challenge').value.trim();
-      const whyItMatters=document.getElementById('f_why').value.trim();
-      const outcomeCategory=document.getElementById('f_outcome').value;
-      const metric=document.getElementById('f_metric').value.trim();
-      if(!description||!whyItMatters||!outcomeCategory||!metric){alert('Please complete the required fields (challenge, why it matters, outcome category, and metric).');return;}
-      state.challenge={description,whyItMatters,outcomeCategory,metric,baselineKnown:document.getElementById('f_bknown').value,baseline:document.getElementById('f_baseline').value.trim(),target:document.getElementById('f_target').value.trim()};
+    const bk=card.querySelector('#f_bknown'), bl=card.querySelector('#f_baseline');
+    const syncBaseline=()=>{
+      const none = bk.value==='No, not yet';
+      bl.disabled = none;
+      if(none) { bl.value=''; bl.placeholder='Not needed yet'; } else { bl.placeholder='e.g. 5 days'; }
+    };
+    bk.addEventListener('change',syncBaseline); syncBaseline();
+    const collectChallenge=()=>({
+      description:document.getElementById('f_challenge').value.trim(),
+      whyItMatters:document.getElementById('f_why').value.trim(),
+      outcomeCategory:document.getElementById('f_outcome').value,
+      metric:document.getElementById('f_metric').value.trim(),
+      baselineKnown:bk.value,
+      baseline:bl.value.trim(),
+      target:document.getElementById('f_target').value.trim()
+    });
+    card.appendChild(btnRow(()=>{state.challenge=collectChallenge();goTo(2);}, ()=>{
+      clearErrors(card);
+      const c=collectChallenge(); state.challenge=c; save();
+      const errs=[];
+      if(c.description.length<MIN_TEXT||isJunk(c.description)) errs.push(['f_challenge','Please describe the challenge in a sentence or two.']);
+      if(c.whyItMatters.length<MIN_TEXT||isJunk(c.whyItMatters)) errs.push(['f_why','Please say why it matters to your business.']);
+      if(!c.outcomeCategory) errs.push(['f_outcome','Please choose the type of outcome.']);
+      if(c.metric.length<3||!/[a-z]/i.test(c.metric)||isJunk(c.metric)) errs.push(['f_metric','Say what you would measure, for example "average proposal turnaround (days)".']);
+      const known = c.baselineKnown==='Yes, exactly'||c.baselineKnown==='Approximately';
+      if(known && (!/\d/.test(c.baseline)||isJunk(c.baseline))) errs.push(['f_baseline','Add your current number, or choose "No, not yet".']);
+      if(!c.baselineKnown && c.baseline) errs.push(['f_bknown','Please tell us how sure you are of this number.']);
+      if(c.target && (c.target.length<3||isJunk(c.target))) errs.push(['f_target','Describe what good looks like, or leave it blank.']);
+      if(failOn(errs)) return;
       goTo(4);
-    },'Continue →','Step 4 of 6'));
+    },'Continue →','Step 3 of 6'));
     main.appendChild(card);
   }
 
@@ -504,6 +653,7 @@ function renderStep() {
     const card = document.createElement('div');
     card.className = 'card';
     card.innerHTML = `<div class="card-title">Readiness check</div><div class="card-sub">For each statement below, rate how true it is for your business right now. If you genuinely don't know, select "Not sure" - honesty here gives us the most useful picture.</div>
+    <div class="req-note">All questions in this section are required.</div>
     <div class="likert-scale-header">
       <span class="likert-scale-label left">Strongly disagree</span>
       <div class="likert-scale-nums">
@@ -525,6 +675,7 @@ function renderStep() {
         const curVal = state.readiness[qid];
         const qwrap = document.createElement('div');
         qwrap.className = 'readiness-q';
+        qwrap.id = `rq_${qid}`;
         qwrap.innerHTML = `<div class="readiness-q-text">${q}</div>`;
         const lrow = document.createElement('div');
         lrow.className = 'likert-row';
@@ -535,7 +686,7 @@ function renderStep() {
           btn.setAttribute('data-qid', qid);
           btn.setAttribute('data-val', v);
           btn.onclick = function() {
-            state.readiness[qid] = v;
+            state.readiness[qid] = v; clearOne(`rq_${qid}`);
             document.querySelectorAll(`.likert-btn[data-qid="${qid}"]`).forEach(b=>b.classList.remove('selected'));
             document.querySelector(`.likert-ns[data-qid="${qid}"]`)?.classList.remove('selected');
             this.classList.add('selected');
@@ -548,7 +699,7 @@ function renderStep() {
         ns.textContent = 'Not sure';
         ns.setAttribute('data-qid', qid);
         ns.onclick = function() {
-          state.readiness[qid] = null;
+          state.readiness[qid] = null; clearOne(`rq_${qid}`);
           document.querySelectorAll(`.likert-btn[data-qid="${qid}"]`).forEach(b=>b.classList.remove('selected'));
           this.classList.add('selected');
           save();
@@ -561,10 +712,11 @@ function renderStep() {
     });
 
     card.appendChild(btnRow(()=>goTo(3), ()=>{
-      const answered = DIMENSIONS.flatMap(d=>d.qs.map((_,i)=>`${d.code}${i+1}`)).filter(id=>state.readiness[id]!==undefined).length;
-      if(answered < 16){alert(`Please answer all 16 readiness questions (${16-answered} remaining).`);return;}
+      clearErrors(card);
+      const missing = DIMENSIONS.flatMap(d=>d.qs.map((_,i)=>`${d.code}${i+1}`)).filter(id=>state.readiness[id]===undefined);
+      if(failOn(missing.map(id=>[`rq_${id}`,'Choose 1 to 5, or Not sure.']))) return;
       goTo(5);
-    },'Continue →','Step 5 of 6'));
+    },'Continue →','Step 4 of 6'));
     main.appendChild(card);
   }
 
@@ -574,16 +726,18 @@ function renderStep() {
     card.innerHTML = `
       <div class="card-title">Your question for the room</div>
       <div class="card-sub">What is the one question you would genuinely like to focus on first in your company? This shapes how we spend our time together and makes the session more useful for you.</div>
+      <div class="req-note">* Required</div>
       <div class="field-group">
-        <div class="field"><label>What would you most like to leave the workshop knowing?</label><textarea id="f_wq" style="min-height:100px;" placeholder="e.g. How do we decide which AI opportunities are worth pursuing first, given where we are today?">${state.workshop.question}</textarea></div>
+        <div class="field"><label>What would you most like to leave the workshop knowing? <span class="req">*</span></label><textarea id="f_wq" style="min-height:100px;" placeholder="e.g. How do we decide which AI opportunities are worth pursuing first, given where we are today?">${state.workshop.question}</textarea></div>
         <div class="field"><label>Anything else you'd like us to know beforehand? (optional)</label><textarea id="f_ctx" placeholder="Any context that would help the facilitator prepare for your session.">${state.workshop.context}</textarea></div>
       </div>`;
-    card.appendChild(btnRow(()=>goTo(4), ()=>{
-      const question=document.getElementById('f_wq').value.trim();
-      if(!question){alert('Please enter your main workshop question.');return;}
-      state.workshop={question,context:document.getElementById('f_ctx').value.trim()};
+    const collectWS=()=>({question:document.getElementById('f_wq').value.trim(),context:document.getElementById('f_ctx').value.trim()});
+    card.appendChild(btnRow(()=>{state.workshop=collectWS();goTo(4);}, ()=>{
+      clearErrors(card);
+      const w=collectWS(); state.workshop=w; save();
+      if(w.question.length<MIN_TEXT||isJunk(w.question)) { failOn([['f_wq','Please tell us what you would most like to take away.']]); return; }
       goTo(6);
-    },'Review & submit →','Step 6 of 6'));
+    },'Review & submit →','Step 5 of 6'));
     main.appendChild(card);
   }
 
@@ -627,17 +781,39 @@ function renderStep() {
         <div style="font-size:14px;color:var(--text);font-style:italic;line-height:1.6;">"${state.workshop.question}"</div>
       </div>
       <div class="consent-box">
-        <div class="consent-text">Your responses will be used by Xampli and the workshop facilitator to prepare and personalise the session. To generate insights and summaries, response data may be processed using AI tools on our behalf. Data is stored securely in Microsoft SharePoint and will not be shared with any third parties outside of this engagement.</div>
-        <label class="consent-check"><input type="checkbox" id="consentBox"${state.consent?' checked':''}><span>I confirm that my answers are accurate and I am happy for this information to be used to prepare and personalise my workshop session, including AI-assisted analysis.</span></label>
-      </div>`;
+        <div class="consent-text">Xampli Ltd is responsible for your responses. We use them only to prepare and personalise this workshop, measure progress afterwards, and send you a short follow-up about 90 days after the session. Only the facilitation team sees individual answers. EO Nairobi receives anonymised, group-level results only. Responses are stored in Microsoft SharePoint, hosted in the United Kingdom, which is outside Kenya. They are summarised for the facilitators using AI tools (Anthropic's Claude) acting on our behalf, on terms that do not use your data to train AI models. We keep responses for 12 months after the workshop, then delete them. To see, correct or delete your answers, email <a href="mailto:hello@xampli.com" style="color:var(--navy);">hello@xampli.com</a>.</div>
+        <label class="consent-check" id="consentData"><input type="checkbox" id="cb_data"${state.consents.data?' checked':''}><span>I agree to my answers being used, stored and processed as described above, including AI-assisted analysis and storage outside Kenya. <span class="req">*</span></span></label>
+        <label class="consent-check" id="consentFollow"><input type="checkbox" id="cb_follow"${state.consents.followUp?' checked':''}><span>I may be contacted about 90 days after the workshop for a short follow-up. <span class="req">*</span></span></label>
+        <label class="consent-check"><input type="checkbox" id="cb_quote"${state.consents.quoting?' checked':''}><span>Optional: my anonymised answers may be quoted in Xampli learning materials or reports.</span></label>
+      </div>
+      <div class="submit-error" id="submitError" style="display:none;"></div>`;
 
     const submitBtn = document.createElement('button');
     submitBtn.className = 'btn-primary';
     submitBtn.textContent = 'Submit pre-work →';
+    const readConsents = ()=>({data:card.querySelector('#cb_data').checked, followUp:card.querySelector('#cb_follow').checked, quoting:card.querySelector('#cb_quote').checked});
+    ['cb_data','cb_follow','cb_quote'].forEach(id=>{
+      const cb = card.querySelector('#'+id);
+      cb.addEventListener('change',()=>{
+        state.consents = readConsents(); save();
+        const lab = cb.closest('.consent-check');
+        lab.classList.remove('error');
+        if(lab._err) { lab._err.remove(); lab._err = null; }
+      });
+    });
+    const showSubmitError = (msg)=>{ const e=document.getElementById('submitError'); e.textContent=msg; e.style.display='block'; };
     submitBtn.onclick = async ()=>{
-      const consent = document.getElementById('consentBox').checked;
-      if(!consent){alert('Please confirm your consent to continue.');return;}
-      state.consent = true;
+      clearErrors(card);
+      document.getElementById('submitError').style.display = 'none';
+      state.consents = readConsents(); save();
+      const errs = [];
+      if(!state.consents.data) errs.push(['consentData','Please agree to this to submit.']);
+      if(!state.consents.followUp) errs.push(['consentFollow','Please agree to this to submit.']);
+      if(failOn(errs)) return;
+
+      const pass = getPass();
+      if(!pass) { window._gateMsg = 'Please enter the access code again to submit. Your answers are saved.'; goTo(0); return; }
+
       submitBtn.textContent = 'Submitting…';
       submitBtn.disabled = true;
 
@@ -655,13 +831,14 @@ function renderStep() {
 
       const payload = {
         cohortId: 'EO-KE-2027-001',
-        tenantId: 'XAMPLI',
         firstName,
         lastName,
         jobTitle: state.about.role,
         organisation: state.about.company,
         email: state.about.email || '',
         consent: true,
+        consentFollowUp: true,
+        consentQuoting: !!state.consents.quoting,
         readiness,
         sector: state.about.sector,
         orgSize: state.about.orgSize,
@@ -680,22 +857,24 @@ function renderStep() {
       };
 
       try {
-        const res = await fetch('https://www.xampli.com/api/submit-workshop', {
+        const res = await fetch('/api/submit-workshop', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-xampli-key': 'xk-eo-kenya-2027'
-          },
+          headers: {'Content-Type': 'application/json', 'x-workshop-pass': pass},
           body: JSON.stringify(payload)
         });
+        const data = await res.json().catch(()=>({}));
 
-        const data = await res.json();
-
+        if (res.status === 401) {
+          clearPass();
+          window._gateMsg = 'Your access has timed out. Please enter the access code again. Your answers are saved.';
+          goTo(0);
+          return;
+        }
         if (!res.ok || !data.success) {
           console.error('Submission error:', data);
           submitBtn.textContent = 'Submit pre-work →';
           submitBtn.disabled = false;
-          alert('Something went wrong submitting your responses. Please try again, or contact hello@xampli.com if the problem persists.');
+          showSubmitError('Something went wrong submitting your responses. Please try again, or contact hello@xampli.com if the problem persists.');
           return;
         }
 
@@ -705,7 +884,7 @@ function renderStep() {
         console.error('Network error:', err);
         submitBtn.textContent = 'Submit pre-work →';
         submitBtn.disabled = false;
-        alert('Could not reach the submission service. Please check your connection and try again.');
+        showSubmitError('Could not reach the submission service. Please check your connection and try again.');
       }
     };
 
@@ -722,6 +901,7 @@ function renderStep() {
 
   else if(s === 7) {
     localStorage.removeItem('xampli_eo_draft');
+    clearPass();
     const card = document.createElement('div');
     card.className = 'card thankyou-card';
     card.innerHTML = `
