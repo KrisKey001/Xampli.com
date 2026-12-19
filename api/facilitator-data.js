@@ -26,7 +26,8 @@ module.exports = async function handler(req, res) {
   // Used by the login screen to check the password without loading any data.
   if (action === 'login') return res.status(200).json({ success: true });
 
-  if (!cohortId) return res.status(400).json({ error: 'cohortId required' });
+  const isAdmin = action === 'admin-list' || action === 'admin-delete';
+  if (!cohortId && !isAdmin) return res.status(400).json({ error: 'cohortId required' });
 
   try {
     // --- Get Microsoft Graph token ---
@@ -49,6 +50,58 @@ module.exports = async function handler(req, res) {
 
     const siteId = process.env.SHAREPOINT_SITE_ID;
     const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
+
+    // --- Admin: list and delete test data (password-protected like everything above) ---
+    if (isAdmin) {
+      const base = `https://graph.microsoft.com/v1.0/sites/${siteId}/lists`;
+      const fetchAll = async (list) => {
+        const out = [];
+        let url = `${base}/${list}/items?$expand=fields&$top=200`;
+        while (url) {
+          const r = await fetch(url, { headers });
+          const d = await r.json();
+          if (!r.ok) throw new Error(`Could not read ${list}: ${d?.error?.code || r.status}`);
+          out.push(...(d.value || []));
+          url = d['@odata.nextLink'] || null;
+        }
+        return out;
+      };
+      const subs = await fetchAll('XampliSubmissions');
+      const rd = await fetchAll('XampliReadinessResponses');
+
+      if (action === 'admin-list') {
+        const counts = {};
+        rd.forEach(r => { const k = r.fields.SubmissionId; counts[k] = (counts[k] || 0) + 1; });
+        const known = new Set(subs.map(i => i.fields.SubmissionId));
+        return res.status(200).json({
+          success: true,
+          submissions: subs.map(i => ({ itemId: i.id, created: i.createdDateTime, readinessCount: counts[i.fields.SubmissionId] || 0, fields: i.fields })),
+          orphanReadiness: rd.filter(r => !known.has(r.fields.SubmissionId)).length
+        });
+      }
+
+      // admin-delete: only the submission IDs sent, plus their readiness rows. Needs the typed word.
+      const { submissionIds, deleteOrphans, confirm } = req.body || {};
+      if (confirm !== 'DELETE') return res.status(400).json({ error: 'Confirmation missing' });
+      const ids = new Set(Array.isArray(submissionIds) ? submissionIds.filter(x => typeof x === 'string').slice(0, 500) : []);
+      const known = new Set(subs.map(i => i.fields.SubmissionId));
+      const del = async (list, id) => {
+        const r = await fetch(`${base}/${list}/items/${id}`, { method: 'DELETE', headers });
+        return r.ok || r.status === 404;
+      };
+      let delSubs = 0, delRd = 0, failed = 0;
+      for (const r of rd) {
+        const sid = r.fields.SubmissionId;
+        if (ids.has(sid) || (deleteOrphans === true && !known.has(sid))) {
+          (await del('XampliReadinessResponses', r.id)) ? delRd++ : failed++;
+        }
+      }
+      for (const i of subs) {
+        if (ids.has(i.fields.SubmissionId)) (await del('XampliSubmissions', i.id)) ? delSubs++ : failed++;
+      }
+      console.log(`admin-delete: ${delSubs} submissions, ${delRd} readiness rows, ${failed} failed`);
+      return res.status(200).json({ success: failed === 0, deletedSubmissions: delSubs, deletedReadiness: delRd, failed });
+    }
 
     // --- Fetch submissions for cohort ---
     // Fetch all items and filter in JS (avoids Graph filter issues with custom columns)
