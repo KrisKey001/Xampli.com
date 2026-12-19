@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Xampli AI Leadership Workshop — EO Kenya (Preview B)</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0F2D5A;
+  --navy-mid:#1a3f73;
+  --navy-light:#234f8a;
+  --red:#C0392B;
+  --red-hover:#a93226;
+  --white:#ffffff;
+  --off-white:#f7f8fa;
+  --text:#1a1a2e;
+  --text-muted:#5a6478;
+  --border:#dde2ec;
+  --border-light:#eef0f5;
+  --step-active:#C0392B;
+  --step-done:#0F2D5A;
+  --step-todo:#cdd2de;
+  --radius:8px;
+  --font:'Sora',system-ui,sans-serif;
+  --font-serif:'DM Serif Display',Georgia,serif;
+}
+body{font-family:var(--font);background:var(--off-white);color:var(--text);min-height:100vh;}
+
+/* HEADER */
+.site-header{background:var(--navy);padding:0 24px;height:64px;display:flex;align-items:center;justify-content:space-between;}
+.logo{display:flex;align-items:center;}
+.client-badge{color:rgba(255,255,255,0.6);font-size:12px;border:1px solid rgba(255,255,255,0.2);border-radius:20px;padding:3px 10px;}
+
+/* PROGRESS */
+.progress-wrap{background:var(--navy);border-top:1px solid rgba(255,255,255,0.1);padding:16px 24px 20px;}
+.progress-steps{display:flex;align-items:flex-start;justify-content:center;gap:0;max-width:600px;margin:0 auto;}
+.step-node{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;}
+.step-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;transition:all .2s;}
+.step-dot.done{background:var(--step-done);color:#fff;border:2px solid rgba(255,255,255,0.3);}
+.step-dot.active{background:var(--red);color:#fff;border:2px solid rgba(255,255,255,0.5);box-shadow:0 0 0 3px rgba(192,57,43,0.35);}
+.step-dot.todo{background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.4);border:2px solid rgba(255,255,255,0.15);}
+.step-label{font-size:9px;color:rgba(255,255,255,0.5);text-align:center;line-height:1.3;max-width:48px;}
+.step-label.active{color:rgba(255,255,255,0.9);}
+.step-line{flex:1;height:2px;background:rgba(255,255,255,0.1);margin-top:13px;max-width:28px;}
+.step-line.done{background:rgba(255,255,255,0.4);}
+
+/* MAIN */
+.main{max-width:680px;margin:0 auto;padding:32px 20px 60px;}
+
+/* CARDS */
+.card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:32px;margin-bottom:16px;}
+.card-title{font-family:var(--font-serif);font-size:22px;font-weight:400;color:var(--navy);margin-bottom:8px;line-height:1.3;}
+.card-sub{font-size:14px;color:var(--text-muted);line-height:1.6;margin-bottom:24px;}
+
+/* WELCOME CARD */
+.welcome-hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-mid) 100%);border-radius:12px;padding:40px 32px;margin-bottom:16px;position:relative;overflow:hidden;}
+.welcome-hero::before{content:'';position:absolute;top:-40px;right:-40px;width:200px;height:200px;background:rgba(192,57,43,0.15);border-radius:50%;}
+.welcome-title{font-family:var(--font-serif);color:#fff;font-size:28px;font-weight:400;margin-bottom:8px;position:relative;letter-spacing:-0.01em;}
+.welcome-sub{color:rgba(255,255,255,0.75);font-size:15px;line-height:1.6;margin-bottom:24px;position:relative;}
+.welcome-meta{display:flex;gap:16px;flex-wrap:wrap;position:relative;}
+.meta-pill{background:rgba(255,255,255,0.12);color:rgba(255,255,255,0.85);font-size:12px;padding:5px 12px;border-radius:20px;border:1px solid rgba(255,255,255,0.15);}
+
+/* FORM ELEMENTS */
+.field-group{display:flex;flex-direction:column;gap:16px;}
+.field{display:flex;flex-direction:column;gap:6px;}
+.field label{font-size:13px;font-weight:500;color:var(--text);letter-spacing:0.01em;}
+.field input,.field select,.field textarea{font-family:var(--font);font-size:14px;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius);background:#fff;color:var(--text);outline:none;transition:border-color .15s;}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(15,45,90,0.08);}
+.field textarea{resize:vertical;min-height:88px;}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:end;}
+.field-row .field{display:flex;flex-direction:column;justify-content:flex-end;}
+
+/* SECTION DIVIDER */
+.section-label{font-size:11px;font-weight:600;color:var(--red);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:12px;margin-top:4px;}
+
+/* ADOPTION STAGE */
+.stage-grid{display:grid;grid-template-columns:1fr;gap:8px;}
+.stage-option{border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:12px;}
+.stage-option:hover{border-color:var(--navy-light);}
+.stage-option.selected{border-color:var(--navy);background:rgba(15,45,90,0.04);}
+.stage-option input{accent-color:var(--navy);}
+.stage-option-text strong{display:block;font-size:13px;font-weight:500;color:var(--text);}
+.stage-option-text span{font-size:12px;color:var(--text-muted);}
+
+/* CONFIDENCE SLIDER */
+.confidence-wrap{padding:8px 0;}
+.confidence-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);margin-top:6px;}
+input[type=range].conf-slider{width:100%;accent-color:var(--navy);cursor:pointer;}
+.confidence-value{text-align:center;font-size:20px;font-weight:600;color:var(--navy);margin-top:4px;}
+
+/* READINESS */
+.readiness-dimension{margin-bottom:24px;}
+.dim-header{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+.dim-badge{background:var(--navy);color:#fff;font-size:10px;font-weight:600;padding:3px 8px;border-radius:4px;letter-spacing:0.05em;}
+.dim-name{font-size:14px;font-weight:500;color:var(--navy);}
+.readiness-q{margin-bottom:12px;}
+.readiness-q-text{font-size:13px;color:var(--text);margin-bottom:8px;line-height:1.5;}
+.likert-row{display:flex;gap:6px;align-items:center;}
+.likert-btn{width:36px;height:36px;border:1px solid var(--border);border-radius:6px;cursor:pointer;font-size:12px;font-weight:500;background:#fff;color:var(--text-muted);transition:all .15s;display:flex;align-items:center;justify-content:center;}
+.likert-btn:hover{border-color:var(--navy);color:var(--navy);}
+.likert-btn.selected{background:var(--navy);border-color:var(--navy);color:#fff;}
+.likert-ns{font-size:11px;color:var(--text-muted);margin-left:8px;cursor:pointer;white-space:nowrap;padding:6px 10px;border:1px solid var(--border);border-radius:6px;background:#fff;transition:all .15s;}
+.likert-ns:hover{border-color:var(--navy);color:var(--navy);}
+.likert-ns.selected{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:500;}
+.likert-scale-header{display:flex;align-items:center;gap:6px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border-light);}
+.likert-scale-nums{display:flex;gap:6px;}
+.likert-scale-num{width:36px;height:24px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--text-muted);}
+.likert-scale-label{font-size:11px;color:var(--text-muted);}
+.likert-scale-label.left{margin-right:4px;}
+.likert-scale-label.right{margin-left:4px;}
+
+/* REVIEW */
+.review-section{margin-bottom:20px;}
+.review-section-title{font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;border-bottom:1px solid var(--border-light);padding-bottom:8px;margin-bottom:12px;}
+.review-row{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:13px;}
+.review-row-label{color:var(--text-muted);flex-shrink:0;}
+.review-row-value{color:var(--text);font-weight:500;text-align:right;}
+.readiness-mini{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+.readiness-mini-item{font-size:11px;background:var(--border-light);border-radius:4px;padding:3px 7px;color:var(--text);}
+.readiness-mini-item strong{color:var(--navy);}
+
+/* CONSENT */
+.consent-box{background:var(--off-white);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:20px;}
+.consent-text{font-size:12px;color:var(--text-muted);line-height:1.6;}
+.consent-check{display:flex;gap:10px;align-items:flex-start;margin-top:12px;cursor:pointer;}
+.consent-check input{accent-color:var(--navy);margin-top:2px;flex-shrink:0;}
+.consent-check span{font-size:13px;color:var(--text);}
+
+/* THANK YOU */
+.thankyou-card{text-align:center;padding:48px 32px;}
+.thankyou-icon{width:64px;height:64px;background:rgba(15,45,90,0.08);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:28px;}
+.thankyou-title{font-family:var(--font-serif);font-size:26px;font-weight:400;color:var(--navy);margin-bottom:8px;}
+.thankyou-sub{font-size:15px;color:var(--text-muted);line-height:1.6;max-width:400px;margin:0 auto;}
+
+/* BUTTONS */
+.btn-row{display:flex;gap:12px;align-items:center;margin-top:28px;}
+.btn-primary{background:var(--red);color:#fff;border:none;border-radius:24px;padding:12px 28px;font-family:var(--font);font-size:13px;font-weight:600;letter-spacing:0.02em;cursor:pointer;transition:background .15s;}
+.btn-primary:hover{background:var(--red-hover);}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed;}
+.btn-secondary{background:transparent;color:var(--text-muted);border:1px solid var(--border);border-radius:24px;padding:12px 20px;font-family:var(--font);font-size:13px;cursor:pointer;transition:all .15s;}
+.btn-secondary:hover{border-color:var(--navy);color:var(--navy);}
+.step-hint{font-size:12px;color:var(--text-muted);margin-left:auto;}
+
+/* ERROR */
+.field-error{font-size:12px;color:var(--red);margin-top:4px;}
+.field input.error,.field select.error,.field textarea.error{border-color:var(--red);}
+
+/* SAVE INDICATOR */
+.save-indicator{font-size:11px;color:var(--text-muted);text-align:center;margin-top:8px;}
+
+@media(max-width:520px){
+  .field-row{grid-template-columns:1fr;}
+  .welcome-title{font-size:20px;}
+  .card{padding:20px;}
+  .welcome-hero{padding:28px 20px;}
+}
+.req{color:var(--red);margin-left:2px;font-weight:600;}
+.req-note{font-size:12px;color:var(--text-muted);margin:-14px 0 18px;}
+.conf-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;}
+.conf-row .likert-btn{width:100%;height:44px;font-size:14px;}
+.readiness-q.error{border-left:3px solid var(--red);padding-left:10px;}
+.submit-error{font-size:13px;color:var(--red);margin:0 0 12px;}
+.consent-check.error{outline:1px solid var(--red);border-radius:6px;padding:8px;}
+
+.preview-strip{background:#f5b82e;color:#3d2b00;font-size:12px;font-weight:600;text-align:center;padding:6px 12px;letter-spacing:0.02em;}
+.tick-help{font-size:12px;color:var(--text-muted);margin-top:-2px;}
+.tick-group{display:grid;grid-template-columns:1fr;gap:6px;border-radius:var(--radius);}
+@media(min-width:620px){.tick-group{grid-template-columns:1fr 1fr;}}
+.tick{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius);background:#fff;cursor:pointer;font-size:13px;line-height:1.4;color:var(--text);}
+.tick input{accent-color:var(--navy);margin-top:2px;flex-shrink:0;}
+.tick:has(input:checked){border-color:var(--navy);background:rgba(15,45,90,0.05);}
+.tick.exit{color:var(--text-muted);}
+.tick-other{grid-column:1/-1;font-family:var(--font);font-size:14px;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius);background:#fff;color:var(--text);outline:none;}
+.tick-group.error{outline:1px solid var(--red);outline-offset:3px;}
+.insight{font-size:14px;color:var(--navy);line-height:1.6;margin-top:14px;padding:12px 14px;background:var(--off-white);border-left:3px solid var(--navy);border-radius:4px;}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="logo">
+    <svg id="Calque_2" data-name="Calque 2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 912.75 222" class="logo-svg" style="height:48px;width:auto;display:block;">
+  <defs>
+    <style>
+      .cls-1 { fill: #6b8cb3; }
+      .cls-2 { fill: #fff; }
+      .cls-3 { fill: #e9453c; }
+      .cls-4 { fill: #c5d2e1; }
+      .cls-5 { fill: #98b1cb; }
+    </style>
+  </defs>
+  <g>
+    <path class="cls-5" d="M69.76,154.28h-19.67v-52c0-3.13,2.54-5.67,5.67-5.67h8.33c3.13,0,5.67,2.54,5.67,5.67v52Z"/>
+    <path class="cls-1" d="M95.09,154.28h-19.67v-75.66c0-3.13,2.54-5.67,5.67-5.67h8.33c3.13,0,5.67,2.54,5.67,5.67v75.66Z"/>
+    <path class="cls-2" d="M120.42,154.28h-19.67V47.95c0-3.13,2.54-5.67,5.67-5.67h8.33c3.13,0,5.67,2.54,5.67,5.67v106.33Z"/>
+    <path class="cls-4" d="M44.79,143.28v-20.33c0-3.13-2.54-5.67-5.67-5.67h-8.33l14,26Z"/>
+    <path class="cls-2" d="M133.31,16.06l40.18,67.71-40.16,66.72H52.66L13.43,83.28,52.66,16.06h80.65M136.73,10.06H49.21L6.49,83.28l42.72,73.22h87.52l43.76-72.7L136.73,10.06h0Z"/>
+    <circle class="cls-3" cx="170.71" cy="19.84" r="9.78"/>
+  </g>
+  <g>
+    <path class="cls-2" d="M210.2,99.4l21.95-33.18-20.03-30.39h13.76l13.76,21.34h1.83l13.67-21.34h13.24l-20.38,30.83,22.29,32.75h-13.67l-16.02-23.86h-1.83l-15.33,23.86h-13.24Z"/>
+    <path class="cls-2" d="M284.92,100.62c-5.23,0-9.39-1.33-12.5-4.01-3.11-2.67-4.66-6.42-4.66-11.23,0-5.17,1.87-8.98,5.62-11.45,3.74-2.47,8.78-3.7,15.11-3.7h9.67v-.44c0-5.4-2.73-8.1-8.19-8.1-1.45,0-3.19.03-5.23.09-2.03.06-4.08.13-6.14.22-2.06.09-3.91.19-5.53.3v-10.28c1.97-.17,4.34-.32,7.1-.44,2.76-.12,5.3-.17,7.62-.17,7.26,0,12.73,1.47,16.42,4.4,3.69,2.93,5.53,7.68,5.53,14.24v29.35h-9.58v-9.06c-2.15,6.85-7.23,10.28-15.24,10.28ZM288.32,92c1.62,0,3.16-.31,4.62-.91,1.45-.61,2.66-1.65,3.61-3.14.96-1.48,1.49-3.5,1.61-6.05v-4.44h-9.84c-2.79,0-4.92.68-6.4,2.05-1.48,1.36-2.22,3.12-2.22,5.27s.74,3.96,2.22,5.27c1.48,1.31,3.61,1.96,6.4,1.96Z"/>
+    <path class="cls-2" d="M316.71,99.4v-47.29h9.58v11.58c1.97-8.71,7.11-13.06,15.41-13.06h.52c7.49,0,12.42,3.57,14.81,10.71,2.32-7.14,7.26-10.71,14.81-10.71h.52c5.4,0,9.51,1.86,12.32,5.57,2.82,3.72,4.22,9.12,4.22,16.2v27h-12.11v-28.13c0-2.96-.76-5.33-2.26-7.1-1.51-1.77-3.66-2.66-6.44-2.66s-5.09.91-6.75,2.74c-1.65,1.83-2.48,4.28-2.48,7.36v27.78h-12.11v-28.13c0-2.96-.76-5.33-2.26-7.1-1.51-1.77-3.66-2.66-6.44-2.66s-5.09.91-6.75,2.74c-1.65,1.83-2.48,4.28-2.48,7.36v27.78h-12.11Z"/>
+    <path class="cls-2" d="M395.87,116.82V52.12h9.58v11.84c1.45-4.41,3.83-7.74,7.14-9.97,3.31-2.23,7.11-3.35,11.41-3.35s8.35,1.08,11.63,3.22c3.28,2.15,5.85,5.04,7.71,8.67,1.86,3.63,2.79,7.71,2.79,12.24v1.83c0,4.53-.9,8.64-2.7,12.32-1.8,3.69-4.35,6.62-7.66,8.8-3.31,2.18-7.23,3.27-11.76,3.27-3.31,0-6.36-.62-9.14-1.87-2.79-1.25-5.08-3.24-6.88-5.97v23.69h-12.11ZM420.95,90.78c3.89,0,7.04-1.41,9.45-4.22,2.41-2.82,3.61-6.43,3.61-10.84s-1.21-8.07-3.61-10.8c-2.41-2.73-5.56-4.09-9.45-4.09-2.38,0-4.59.54-6.62,1.61-2.03,1.07-3.66,2.61-4.88,4.62-1.22,2-1.83,4.43-1.83,7.27v3.48c0,2.73.64,5.07,1.92,7.01,1.28,1.95,2.93,3.43,4.96,4.44,2.03,1.02,4.18,1.52,6.44,1.52Z"/>
+    <path class="cls-2" d="M451.34,99.4v-54.52h-5.92v-9.06h18.03v63.58h-12.11Z"/>
+    <path class="cls-2" d="M473.55,99.4v-38.23h-6.62v-9.06h18.72v47.29h-12.11ZM477.99,46.45c-2.38,0-4.14-.62-5.27-1.87-1.13-1.25-1.7-2.83-1.7-4.75s.57-3.48,1.7-4.7c1.13-1.22,2.89-1.83,5.27-1.83s4.05.61,5.18,1.83,1.7,2.79,1.7,4.7-.57,3.5-1.7,4.75c-1.13,1.25-2.86,1.87-5.18,1.87Z"/>
+  </g>
+  <g>
+    <path class="cls-2" d="M212.42,151.25v-21.9h3.9l6.48,14.61h.48l6.45-14.61h3.93v21.9h-2.94v-18.15l-6,13.62h-3.6l-6-13.56v18.09h-2.7Z"/>
+    <path class="cls-2" d="M242.87,151.25v-21.9h12.66v2.64h-9.72v6.81h9.09v2.64h-9.09v7.17h10.02v2.64h-12.96Z"/>
+    <path class="cls-2" d="M261.38,151.25l7.89-21.9h4.98l8.13,21.9h-3.03l-2.4-6.54h-10.29l-2.34,6.54h-2.94ZM267.59,142.07h8.37l-3.69-10.08h-1.11l-3.57,10.08Z"/>
+    <path class="cls-2" d="M296.18,151.79c-1.82,0-3.37-.3-4.65-.9-1.28-.6-2.26-1.43-2.94-2.49-.68-1.06-1.02-2.26-1.02-3.6h2.94c0,.66.17,1.32.52,1.98.35.66.94,1.21,1.77,1.65.83.44,1.95.66,3.38.66,1.32,0,2.4-.19,3.24-.58.84-.39,1.46-.9,1.86-1.53.4-.63.6-1.32.6-2.06,0-.9-.39-1.64-1.17-2.23-.78-.59-1.92-.96-3.42-1.1l-2.43-.21c-1.94-.16-3.49-.76-4.65-1.8-1.16-1.04-1.74-2.41-1.74-4.11,0-1.34.32-2.51.98-3.51.65-1,1.55-1.79,2.71-2.35,1.16-.57,2.51-.86,4.05-.86s2.86.28,4.02.84c1.16.56,2.06,1.35,2.72,2.36.65,1.01.97,2.21.97,3.62h-2.94c0-.7-.17-1.36-.49-1.98-.33-.62-.85-1.13-1.55-1.53-.7-.4-1.61-.6-2.73-.6s-1.98.19-2.69.57-1.24.88-1.59,1.48c-.35.61-.52,1.27-.52,1.97,0,.8.31,1.51.93,2.13.62.62,1.54.98,2.76,1.08l2.43.21c2.24.2,4.01.81,5.32,1.84s1.97,2.42,1.97,4.18c0,1.34-.36,2.53-1.08,3.57-.72,1.04-1.73,1.85-3.03,2.43-1.3.58-2.81.87-4.53.87Z"/>
+    <path class="cls-2" d="M321.26,151.79c-1.98,0-3.65-.38-5-1.16-1.35-.77-2.37-1.85-3.06-3.24s-1.04-3-1.04-4.85v-13.2h2.94v13.56c0,1.84.53,3.33,1.59,4.47,1.06,1.14,2.58,1.71,4.56,1.71s3.47-.56,4.53-1.69,1.59-2.62,1.59-4.49v-13.56h2.94v13.2c0,1.84-.34,3.46-1.02,4.85-.68,1.39-1.69,2.47-3.03,3.24-1.34.77-3.01,1.16-5.01,1.16Z"/>
+    <path class="cls-2" d="M339.11,151.25v-22.02h7.17c1.6,0,3,.24,4.2.72,1.2.48,2.13,1.22,2.79,2.22.66,1,.99,2.29.99,3.87v.48c0,1.72-.4,3.09-1.19,4.12-.79,1.03-1.87,1.76-3.23,2.21l6.36,8.4h-3.57l-5.91-7.92h-4.68v7.92h-2.94ZM346.82,131.81h-4.77v8.91h4.77c1.36,0,2.44-.42,3.24-1.26s1.2-1.9,1.2-3.18-.4-2.37-1.2-3.21-1.88-1.26-3.24-1.26Z"/>
+    <path class="cls-2" d="M362.96,151.25v-21.9h12.66v2.64h-9.72v6.81h9.09v2.64h-9.09v7.17h10.02v2.64h-12.96Z"/>
+    <path class="cls-2" d="M382.82,151.25v-3.66h3.48v3.66h-3.48Z"/>
+    <path class="cls-2" d="M404.21,151.25v-21.9h12.66v2.64h-9.72v6.81h9.09v2.64h-9.09v7.17h10.02v2.64h-12.96Z"/>
+    <path class="cls-2" d="M425.06,151.25v-21.9h4.8l11.13,19.26h.36v-19.26h2.82v21.9h-4.86l-11.13-19.26h-.36v19.26h-2.76Z"/>
+    <path class="cls-2" d="M451.04,151.25l7.89-21.9h4.98l8.13,21.9h-3.03l-2.4-6.54h-10.29l-2.34,6.54h-2.94ZM457.25,142.07h8.37l-3.69-10.08h-1.11l-3.57,10.08Z"/>
+    <path class="cls-2" d="M478.91,151.37v-22.14h7.14c2.4,0,4.19.5,5.37,1.51,1.18,1.01,1.77,2.46,1.77,4.37v.42c0,1.14-.22,2.08-.66,2.8-.44.73-1.05,1.3-1.83,1.7,1.04.36,1.87.94,2.48,1.72.61.79.92,1.86.92,3.2v.42c0,1.92-.59,3.4-1.77,4.44s-2.97,1.56-5.37,1.56h-8.04ZM486.56,131.81h-4.71v7.17h4.71c1.24,0,2.15-.33,2.75-1,.59-.67.88-1.53.88-2.57s-.29-1.92-.88-2.59c-.59-.67-1.5-1-2.75-1ZM487.37,141.44h-5.52v7.35h5.52c1.18,0,2.09-.33,2.75-1s.98-1.56.98-2.68-.32-2.04-.96-2.69c-.64-.65-1.56-.97-2.76-.97Z"/>
+    <path class="cls-2" d="M502.16,151.25v-21.9h2.94v19.26h9.42v2.64h-12.36Z"/>
+    <path class="cls-2" d="M521.33,151.25v-21.9h12.66v2.64h-9.72v6.81h9.09v2.64h-9.09v7.17h10.02v2.64h-12.96Z"/>
+    <path class="cls-2" d="M541.19,151.25v-3.66h3.48v3.66h-3.48Z"/>
+    <path class="cls-2" d="M566.83,151.25v-19.26h-6.66v-2.64h16.26v2.64h-6.66v19.26h-2.94Z"/>
+    <path class="cls-2" d="M583.24,151.25v-22.02h7.17c1.6,0,3,.24,4.2.72,1.2.48,2.13,1.22,2.79,2.22.66,1,.99,2.29.99,3.87v.48c0,1.72-.4,3.09-1.19,4.12s-1.86,1.76-3.22,2.21l6.36,8.4h-3.57l-5.91-7.92h-4.68v7.92h-2.94ZM590.95,131.81h-4.77v8.91h4.77c1.36,0,2.44-.42,3.24-1.26s1.2-1.9,1.2-3.18-.4-2.37-1.2-3.21-1.88-1.26-3.24-1.26Z"/>
+    <path class="cls-2" d="M604.75,151.25l7.89-21.9h4.98l8.13,21.9h-3.03l-2.4-6.54h-10.29l-2.34,6.54h-2.94ZM610.96,142.07h8.37l-3.69-10.08h-1.11l-3.57,10.08Z"/>
+    <path class="cls-2" d="M632.62,151.25v-21.9h4.8l11.13,19.26h.36v-19.26h2.82v21.9h-4.86l-11.13-19.26h-.36v19.26h-2.76Z"/>
+    <path class="cls-2" d="M668.05,151.79c-1.82,0-3.37-.3-4.65-.9-1.28-.6-2.26-1.43-2.94-2.49-.68-1.06-1.02-2.26-1.02-3.6h2.94c0,.66.17,1.32.52,1.98.35.66.94,1.21,1.77,1.65.83.44,1.96.66,3.38.66,1.32,0,2.4-.19,3.24-.58.84-.39,1.46-.9,1.86-1.53s.6-1.32.6-2.06c0-.9-.39-1.64-1.17-2.23-.78-.59-1.92-.96-3.42-1.1l-2.43-.21c-1.94-.16-3.49-.76-4.65-1.8-1.16-1.04-1.74-2.41-1.74-4.11,0-1.34.33-2.51.97-3.51.65-1,1.55-1.79,2.71-2.35,1.16-.57,2.51-.86,4.05-.86s2.86.28,4.02.84c1.16.56,2.07,1.35,2.71,2.36.65,1.01.98,2.21.98,3.62h-2.94c0-.7-.17-1.36-.5-1.98-.33-.62-.84-1.13-1.54-1.53-.7-.4-1.61-.6-2.73-.6s-1.98.19-2.69.57-1.24.88-1.59,1.48c-.35.61-.53,1.27-.53,1.97,0,.8.31,1.51.93,2.13.62.62,1.54.98,2.76,1.08l2.43.21c2.24.2,4.02.81,5.33,1.84s1.96,2.42,1.96,4.18c0,1.34-.36,2.53-1.08,3.57-.72,1.04-1.73,1.85-3.03,2.43-1.3.58-2.81.87-4.53.87Z"/>
+    <path class="cls-2" d="M684.46,151.25v-21.9h12.24v2.64h-9.3v6.87l8.79-.03v2.64l-8.79.03v9.75h-2.94Z"/>
+    <path class="cls-2" d="M713.8,151.79c-1.96,0-3.65-.35-5.07-1.05s-2.59-1.62-3.51-2.76c-.92-1.14-1.61-2.36-2.05-3.66-.45-1.3-.68-2.55-.68-3.75v-.66c0-1.3.23-2.61.69-3.93.46-1.32,1.16-2.53,2.1-3.62s2.12-1.96,3.53-2.62,3.08-.99,5-.99,3.58.33,5,.99c1.41.66,2.58,1.54,3.52,2.62s1.64,2.29,2.1,3.62c.46,1.32.69,2.63.69,3.93v.66c0,1.2-.22,2.45-.67,3.75s-1.14,2.52-2.05,3.66c-.92,1.14-2.09,2.06-3.51,2.76s-3.11,1.05-5.07,1.05ZM713.8,149.09c1.28,0,2.43-.24,3.46-.72,1.03-.48,1.91-1.13,2.62-1.96s1.27-1.77,1.65-2.82c.38-1.05.57-2.15.57-3.31,0-1.62-.33-3.09-1-4.42s-1.62-2.4-2.87-3.2-2.72-1.2-4.44-1.2-3.18.4-4.42,1.2c-1.25.8-2.21,1.87-2.88,3.2s-1,2.8-1,4.42c0,1.16.19,2.26.57,3.31s.93,1.99,1.65,2.82c.72.83,1.59,1.49,2.62,1.96,1.03.48,2.18.72,3.46.72Z"/>
+    <path class="cls-2" d="M732.79,151.25v-22.02h7.17c1.6,0,3,.24,4.2.72,1.2.48,2.13,1.22,2.79,2.22.66,1,.99,2.29.99,3.87v.48c0,1.72-.4,3.09-1.19,4.12s-1.86,1.76-3.22,2.21l6.36,8.4h-3.57l-5.91-7.92h-4.68v7.92h-2.94ZM740.5,131.81h-4.77v8.91h4.77c1.36,0,2.44-.42,3.24-1.26s1.2-1.9,1.2-3.18-.4-2.37-1.2-3.21-1.88-1.26-3.24-1.26Z"/>
+    <path class="cls-2" d="M756.64,151.25v-21.9h3.9l6.48,14.61h.48l6.45-14.61h3.93v21.9h-2.94v-18.15l-6,13.62h-3.6l-6-13.56v18.09h-2.7Z"/>
+    <path class="cls-2" d="M786.1,151.25v-3.66h3.48v3.66h-3.48Z"/>
+  </g>
+  <rect class="cls-3" x="209.24" y="172.38" width="604.63" height="2"/>
+  <g>
+    <path class="cls-2" d="M218.54,203.83c-1.47,0-2.72-.26-3.75-.77-1.03-.51-1.87-1.18-2.5-2-.63-.82-1.09-1.71-1.39-2.67-.29-.96-.44-1.89-.44-2.78v-.48c0-.97.15-1.94.45-2.9.3-.97.77-1.85,1.4-2.64.63-.79,1.45-1.43,2.46-1.91,1.01-.48,2.22-.73,3.63-.73,2.14,0,3.83.55,5.07,1.64,1.24,1.09,1.96,2.55,2.17,4.37h-2.2c-.19-1.36-.75-2.38-1.68-3.04-.93-.66-2.05-.99-3.35-.99s-2.32.29-3.18.87-1.5,1.36-1.93,2.33-.64,2.06-.64,3.27.22,2.21.65,3.19,1.08,1.77,1.96,2.38c.87.6,1.96.9,3.27.9,1.38,0,2.54-.34,3.48-1.03.94-.69,1.51-1.69,1.72-2.99h2.2c-.15,1.1-.52,2.1-1.11,3.01-.59.91-1.42,1.64-2.46,2.18-1.05.54-2.32.81-3.82.81Z"/>
+    <path class="cls-2" d="M229.3,203.44l5.79-16.06h3.65l5.96,16.06h-2.22l-1.76-4.8h-7.55l-1.72,4.8h-2.16ZM233.86,196.7h6.14l-2.71-7.39h-.81l-2.62,7.39Z"/>
+    <path class="cls-2" d="M249.74,203.44v-16.15h4.91c1.97,0,3.46.46,4.48,1.38,1.02.92,1.53,2.16,1.53,3.73v.35c0,1.55-.51,2.79-1.53,3.72s-2.51,1.39-4.48,1.39h-2.75v5.59h-2.16ZM255.04,189.18h-3.15v6.78h3.15c1.13,0,1.98-.33,2.55-.98.57-.65.86-1.46.86-2.41s-.29-1.77-.86-2.42c-.57-.64-1.42-.97-2.55-.97Z"/>
+    <path class="cls-2" d="M263.05,203.44l5.79-16.06h3.65l5.96,16.06h-2.22l-1.76-4.8h-7.55l-1.72,4.8h-2.16ZM267.6,196.7h6.14l-2.71-7.39h-.81l-2.62,7.39Z"/>
+    <path class="cls-2" d="M283.49,203.52v-16.24h5.24c1.76,0,3.07.37,3.94,1.11.87.74,1.3,1.81,1.3,3.2v.31c0,.84-.16,1.52-.48,2.06s-.77.95-1.34,1.24c.76.26,1.37.69,1.81,1.26.45.58.67,1.36.67,2.34v.31c0,1.41-.43,2.49-1.3,3.26-.87.76-2.18,1.14-3.94,1.14h-5.9ZM289.1,189.18h-3.45v5.26h3.45c.91,0,1.58-.25,2.01-.74.43-.49.65-1.12.65-1.88s-.22-1.41-.65-1.9c-.43-.49-1.1-.74-2.01-.74ZM289.69,196.24h-4.05v5.39h4.05c.87,0,1.54-.25,2.01-.74.48-.49.72-1.15.72-1.97s-.23-1.49-.7-1.97c-.47-.48-1.14-.71-2.02-.71Z"/>
+    <path class="cls-2" d="M300.58,203.44v-16.06h2.16v16.06h-2.16Z"/>
+    <path class="cls-2" d="M309.54,203.44v-16.06h2.16v14.12h6.91v1.94h-9.06Z"/>
+    <path class="cls-2" d="M323.64,203.44v-16.06h2.16v16.06h-2.16Z"/>
+    <path class="cls-2" d="M335.72,203.44v-14.12h-4.88v-1.94h11.92v1.94h-4.88v14.12h-2.16Z"/>
+    <path class="cls-2" d="M351.84,203.44v-6.25h-.79l-5.1-9.81h2.24l4.18,8.16h1.12l3.94-8.16h2.11l-4.8,9.81h-.79v6.25h-2.11Z"/>
+    <path class="cls-2" d="M375.49,203.83c-1.13,0-2.12-.21-2.97-.64-.85-.42-1.51-1-1.98-1.74-.47-.73-.7-1.55-.7-2.44v-.33c0-.97.25-1.84.76-2.61.51-.77,1.15-1.41,1.93-1.93-.29-.47-.5-.91-.62-1.33-.12-.42-.18-.87-.18-1.35,0-1.44.41-2.51,1.24-3.21s2.17-1.06,4.02-1.06c.48,0,1.03.02,1.63.07.6.04,1.14.1,1.61.15v1.85c-.29-.03-.67-.06-1.14-.1-.47-.04-.93-.07-1.39-.09-.46-.02-.83-.03-1.12-.03-1.04,0-1.77.21-2.19.63s-.63,1.03-.63,1.84c0,.65.15,1.24.45,1.78s.77,1.16,1.42,1.85l3.94,4.2c.29-.6.52-1.29.67-2.08.15-.78.24-1.66.25-2.63h-2.55v-1.67h5.76v1.67h-1.32c-.04,2.52-.53,4.57-1.45,6.14l2.51,2.66h-2.49l-1.14-1.23c-.56.53-1.2.93-1.91,1.21-.72.28-1.52.42-2.4.42ZM371.86,198.86c0,.69.17,1.27.5,1.74.33.47.77.83,1.32,1.07s1.16.36,1.81.36c1.22,0,2.23-.4,3.04-1.19l-4.2-4.47c-.25-.28-.48-.54-.68-.77-.54.37-.98.83-1.3,1.4s-.48,1.18-.48,1.86Z"/>
+    <path class="cls-2" d="M395.8,203.44v-16.06h2.86l4.75,10.71h.35l4.73-10.71h2.88v16.06h-2.16v-13.31l-4.4,9.99h-2.64l-4.4-9.94v13.27h-1.98Z"/>
+    <path class="cls-2" d="M416.41,203.44l5.79-16.06h3.65l5.96,16.06h-2.22l-1.76-4.8h-7.54l-1.72,4.8h-2.16ZM420.96,196.7h6.14l-2.71-7.39h-.81l-2.62,7.39Z"/>
+    <path class="cls-2" d="M438.74,203.44v-14.12h-4.88v-1.94h11.92v1.94h-4.88v14.12h-2.16Z"/>
+    <path class="cls-2" d="M457.09,203.83c-1.45,0-2.67-.28-3.66-.85-.99-.56-1.74-1.36-2.24-2.38-.51-1.02-.76-2.2-.76-3.55v-9.68h2.16v9.94c0,1.35.39,2.44,1.17,3.28s1.89,1.25,3.34,1.25,2.54-.41,3.32-1.24c.78-.83,1.17-1.92,1.17-3.29v-9.94h2.16v9.68c0,1.35-.25,2.53-.75,3.55-.5,1.02-1.24,1.81-2.22,2.38-.98.56-2.21.85-3.67.85Z"/>
+    <path class="cls-2" d="M470.18,203.44v-16.15h5.26c1.17,0,2.2.18,3.08.53.88.35,1.56.9,2.05,1.63.48.73.73,1.68.73,2.84v.35c0,1.26-.29,2.27-.87,3.03-.58.75-1.37,1.29-2.37,1.62l4.66,6.16h-2.62l-4.33-5.81h-3.43v5.81h-2.16ZM475.83,189.18h-3.5v6.53h3.5c1,0,1.79-.31,2.38-.92.59-.62.88-1.39.88-2.33s-.29-1.74-.88-2.35c-.59-.62-1.38-.92-2.38-.92Z"/>
+    <path class="cls-2" d="M487.71,203.44v-16.06h2.16v16.06h-2.16Z"/>
+    <path class="cls-2" d="M499.79,203.44v-14.12h-4.88v-1.94h11.92v1.94h-4.88v14.12h-2.16Z"/>
+    <path class="cls-2" d="M515.92,203.44v-6.25h-.79l-5.1-9.81h2.24l4.18,8.16h1.12l3.94-8.16h2.11l-4.8,9.81h-.79v6.25h-2.11Z"/>
+    <path class="cls-2" d="M535.54,203.44v-16.06h2.16v14.12h6.91v1.94h-9.06Z"/>
+    <path class="cls-2" d="M548.15,203.44l5.79-16.06h3.65l5.96,16.06h-2.22l-1.76-4.8h-7.55l-1.72,4.8h-2.16ZM552.7,196.7h6.14l-2.71-7.39h-.81l-2.62,7.39Z"/>
+    <path class="cls-2" d="M568.58,203.52v-16.24h5.24c1.76,0,3.07.37,3.94,1.11.87.74,1.3,1.81,1.3,3.2v.31c0,.84-.16,1.52-.48,2.06-.32.54-.77.95-1.34,1.24.76.26,1.37.69,1.82,1.26.45.58.67,1.36.67,2.34v.31c0,1.41-.43,2.49-1.3,3.26s-2.18,1.14-3.94,1.14h-5.9ZM574.19,189.18h-3.45v5.26h3.45c.91,0,1.58-.25,2.01-.74.43-.49.65-1.12.65-1.88s-.22-1.41-.65-1.9c-.43-.49-1.1-.74-2.01-.74ZM574.79,196.24h-4.05v5.39h4.05c.87,0,1.54-.25,2.01-.74.48-.49.71-1.15.71-1.97s-.23-1.49-.7-1.97c-.47-.48-1.14-.71-2.02-.71Z"/>
+    <path class="cls-2" d="M590.67,203.83c-1.33,0-2.47-.22-3.41-.66-.94-.44-1.66-1.05-2.16-1.83-.5-.78-.75-1.66-.75-2.64h2.16c0,.48.13.97.39,1.45.26.48.69.89,1.3,1.21.61.32,1.43.48,2.47.48.97,0,1.76-.14,2.38-.43s1.07-.66,1.36-1.12c.29-.46.44-.96.44-1.51,0-.66-.29-1.21-.86-1.64s-1.41-.7-2.51-.8l-1.78-.15c-1.42-.12-2.56-.56-3.41-1.32s-1.28-1.77-1.28-3.01c0-.98.24-1.84.72-2.57.48-.73,1.14-1.31,1.99-1.73s1.84-.63,2.97-.63,2.1.21,2.95.62c.85.41,1.51.99,1.99,1.73.48.74.71,1.62.71,2.65h-2.16c0-.51-.12-1-.36-1.45-.24-.45-.62-.83-1.13-1.12-.51-.29-1.18-.44-2-.44s-1.45.14-1.97.42-.91.64-1.17,1.09-.38.93-.38,1.44c0,.59.23,1.11.68,1.56.45.46,1.13.72,2.02.79l1.78.15c1.64.15,2.94.6,3.91,1.35.96.76,1.44,1.78,1.44,3.07,0,.98-.26,1.86-.79,2.62s-1.27,1.36-2.22,1.78c-.95.43-2.06.64-3.32.64Z"/>
+  </g>
+</svg>
+  </div>
+  <span class="client-badge">EO Kenya · AI Leadership Workshop</span>
+</header>
+<div class="preview-strip">Preview version B &middot; for testing only</div>
+
+<!-- PROGRESS BAR -->
+<div class="progress-wrap">
+  <div class="progress-steps" id="progressBar"></div>
+</div>
+
+<!-- MAIN CONTENT -->
+<main class="main" id="mainContent"></main>
+
+<script>
+const STEPS = [
+  {id:'welcome',label:'Welcome'},
+  {id:'about',label:'About you'},
+  {id:'ai',label:'AI start'},
+  {id:'challenge',label:'Challenge'},
+  {id:'readiness',label:'Readiness'},
+  {id:'workshop',label:'Questions'},
+  {id:'review',label:'Review'},
+];
+
+const DIMENSIONS = [
+  {code:'SA',name:'Strategy Alignment',qs:['Technology and AI feature in our business strategy or planning','Our senior leaders are actively behind our technology direction']},
+  {code:'LO',name:'Leadership Ownership',qs:['Our leaders feel confident enough to make decisions about AI investment','Someone in our business is clearly responsible for making AI work']},
+  {code:'DF',name:'Data Foundations',qs:['We have good, accessible data that could power smarter tools','We actively manage the quality of the data our business relies on']},
+  {code:'TE',name:'Technology Enablement',qs:['Our current systems and infrastructure could support new technology','We have identified or are actively looking at AI platforms or tools']},
+  {code:'WC',name:'Workforce Capability',qs:['Our people have the skills they need to work alongside new technology','We have a plan for helping our team grow into the skills AI requires']},
+  {code:'ES',name:'Execution Structure',qs:['We have a clear way of running and managing technology projects','Our technology projects have a named owner, a timeline and a budget, as standard']},
+  {code:'GA',name:'Governance Awareness',qs:['We have thought about the risks and ethical questions that come with AI','We have guidelines in place for how AI should and should not be used in our business']},
+  {code:'VR',name:'Value Realisation Discipline',qs:['We measure whether our technology investments actually deliver results','We track and share the business value that technology brings us']}
+];
+
+const SYSTEM_OPTIONS = ['Accounting or ERP (Dynamics, SAP Business One, Odoo, Sage, QuickBooks, Tally, Zoho Books)','KRA eTIMS','M-Pesa Paybill or Till','Bank portal','Point of sale','Inventory system','CRM','Payroll or HR','Excel or Google Sheets','Microsoft 365 or Google Workspace','WhatsApp Business','Paper records'];
+const SYSTEM_EXITS = ['None of these','Prefer not to say'];
+const AI_TOOL_OPTIONS = ['ChatGPT','Claude','Microsoft Copilot','Google Gemini','Meta AI in WhatsApp','AI built into tools we already use'];
+const AI_TOOL_EXITS = ['None yet','Prefer not to say'];
+const ONDAY_OPTIONS = ['ChatGPT','Claude','Microsoft Copilot','Google Gemini'];
+const ONDAY_EXITS = ['None, or my company does not allow it','Not sure yet'];
+const FREQUENCIES = ['Daily','Weekly','Monthly','Rarely','Never'];
+const UNITS = ['days','hours per week','percent (%)','KES','USD','count (number of items)'];
+
+const NUM_RE = /^\d{1,3}(,\d{3})+(\.\d+)?$|^\d+(\.\d+)?$/;
+const cleanNum = v => (v||'').trim().replace(/\s/g,'');
+const isNum = v => NUM_RE.test(cleanNum(v));
+const joinList = (vals, other) => (vals||[]).map(v => v==='Other' ? ('Other: ' + (other||'')) : v).join('; ');
+const escAttr = v => String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;');
+
+function tickGroup(id, options, exits, selected, otherText) {
+  const sel = new Set(selected || []);
+  const box = (v, cls) => `<label class="tick${cls||''}"><input type="checkbox" value="${escAttr(v)}"${sel.has(v)?' checked':''}${cls?' data-exit="1"':''}><span>${v}</span></label>`;
+  return `<div class="tick-group" id="${id}">${options.map(v=>box(v)).join('')}<label class="tick"><input type="checkbox" value="Other"${sel.has('Other')?' checked':''} data-other="1"><span>Other</span></label><input type="text" class="tick-other" placeholder="Please say which" value="${escAttr(otherText||'')}"${sel.has('Other')?'':' hidden'}>${exits.map(v=>box(v,' exit')).join('')}</div>`;
+}
+function wireTicks(root, id) {
+  const g = root.querySelector('#'+id);
+  const other = g.querySelector('.tick-other');
+  g.addEventListener('change', e => {
+    const cb = e.target;
+    if(cb.type !== 'checkbox') return;
+    if(cb.dataset.exit && cb.checked) g.querySelectorAll('input[type=checkbox]').forEach(x => { if(x !== cb) x.checked = false; });
+    else if(cb.checked) g.querySelectorAll('input[data-exit]').forEach(x => { x.checked = false; });
+    const oc = g.querySelector('input[data-other]');
+    other.hidden = !oc.checked;
+    if(!oc.checked) other.value = '';
+  });
+}
+function readTicks(root, id) {
+  const g = root.querySelector('#'+id);
+  return {values:[...g.querySelectorAll('input[type=checkbox]:checked')].map(x=>x.value), other:g.querySelector('.tick-other').value.trim()};
+}
+
+const ADOPTION_STAGES = [
+  {value:'not_started',label:'Not yet started',desc:'AI is on the radar but nothing is in place yet'},
+  {value:'exploring',label:'Exploring',desc:'We are researching or running early pilots'},
+  {value:'some_teams_informal',label:'Some teams using it informally',desc:'Individual use, not coordinated'},
+  {value:'structured_pilots',label:'Structured pilots underway',desc:'Formal trials with defined goals'},
+  {value:'scaling',label:'Scaling across the organisation',desc:'AI is being deployed more broadly'},
+];
+
+const SECTORS = ['Agriculture','Distribution & Trading','Education','Energy','Financial Services','Healthcare','Logistics','Manufacturing','Media & Communications','Professional Services','Real Estate','Retail','Technology','Tourism & Hospitality','Other'];
+const ORG_SIZES = ['1–10','11–50','51–100','101–250','251–500','501–1000','1000+'];
+const OUTCOME_CATEGORIES = ['Productivity & time saving','Revenue growth','Cost reduction','Customer experience','Risk & compliance','Innovation','Talent & culture','Other'];
+
+let state = {
+  step: 0,
+  about: {name:'',company:'',role:'',sector:'',orgSize:''},
+  ai: {stage:'',confidence:null,systems:[],systemsOther:'',aiTools:[],aiToolsOther:'',frequency:'',onDay:[],onDayOther:''},
+  challenge: {description:'',whyItMatters:'',outcomeCategory:'',metric:'',unit:'',unitOther:'',baselineKnown:'',baseline:'',target:''},
+  readiness: {},
+  workshop: {question:'',context:''},
+  consents: {data:false,followUp:false,quoting:false}
+};
+try {
+  const saved = localStorage.getItem('xampli_eo_draft_v2');
+  if(saved) { const d = JSON.parse(saved); if(d.step !== undefined) state = d; }
+} catch(e){}
+if(!state.consents) state.consents = {data:false,followUp:false,quoting:false};
+if(state.ai && state.ai.confidence === undefined) state.ai.confidence = null;
+
+// ----- ACCESS PASS (issued by /api/verify-code, signed on the server) -----
+const PASS_KEY = 'xampli_eo_pass';
+let memPass = null;
+function getPass() {
+  if(memPass && memPass.exp > Date.now() + 60000) return memPass.token;
+  try {
+    const p = JSON.parse(localStorage.getItem(PASS_KEY) || 'null');
+    if(p && p.token && p.exp > Date.now() + 60000) { memPass = p; return p.token; }
+    localStorage.removeItem(PASS_KEY);
+  } catch(e){}
+  return null;
+}
+function setPass(token, exp) {
+  memPass = {token, exp};
+  try { localStorage.setItem(PASS_KEY, JSON.stringify({token, exp})); } catch(e){}
+}
+function clearPass() {
+  memPass = null;
+  try { localStorage.removeItem(PASS_KEY); } catch(e){}
+}
+// A saved draft past the welcome page needs a valid pass; otherwise start at the code box (answers are kept).
+if(state.step > 0 && state.step < 7 && !getPass()) state.step = 0;
+
+// ----- INLINE VALIDATION HELPERS -----
+const MIN_TEXT = 10;
+function isJunk(v) {
+  const t = (v || '').trim().toLowerCase();
+  if(!/[a-z0-9]/.test(t)) return true;
+  if(/^[^a-z0-9]*(x+|n\/?a|nil|none|null|test(ing)?|tbc|tbd|asdf\w*|qwer\w*)[^a-z0-9]*$/.test(t)) return true;
+  if(/^(.)\1{3,}$/.test(t.replace(/[^a-z0-9]/g, ''))) return true;
+  return false;
+}
+function clearOne(id) {
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.classList.remove('error');
+  if(el._err) { el._err.remove(); el._err = null; }
+}
+function clearErrors(root) {
+  (root || document).querySelectorAll('.field-error').forEach(e => e.remove());
+  (root || document).querySelectorAll('.error').forEach(e => { e.classList.remove('error'); e._err = null; });
+}
+function showFieldError(id, msg) {
+  const el = document.getElementById(id);
+  if(!el) return null;
+  clearOne(id);
+  el.classList.add('error');
+  const d = document.createElement('div');
+  d.className = 'field-error';
+  d.textContent = msg;
+  const host = el.closest('.field');
+  if(host) host.appendChild(d); else el.insertAdjacentElement('afterend', d);
+  el._err = d;
+  const clear = () => clearOne(id);
+  el.addEventListener('input', clear, {once:true});
+  el.addEventListener('change', clear, {once:true});
+  return el;
+}
+// errs: list of [elementId, message]. Returns true if anything failed.
+function failOn(errs) {
+  let first = null;
+  errs.forEach(([id, msg]) => { const el = showFieldError(id, msg); if(el && !first) first = el; });
+  if(first) {
+    first.scrollIntoView({behavior:'smooth', block:'center'});
+    try { first.focus({preventScroll:true}); } catch(e){}
+  }
+  return errs.length > 0;
+}
+
+function save() {
+  try { localStorage.setItem('xampli_eo_draft_v2', JSON.stringify(state)); } catch(e){}
+}
+
+function renderProgress() {
+  const bar = document.getElementById('progressBar');
+  bar.innerHTML = '';
+  STEPS.slice(1).forEach((s,idx) => {
+    const n = idx + 1;
+    if(idx > 0) {
+      const line = document.createElement('div');
+      line.className = 'step-line' + (n <= state.step ? ' done' : '');
+      bar.appendChild(line);
+    }
+    const node = document.createElement('div');
+    node.className = 'step-node';
+    const dot = document.createElement('div');
+    const cls = n < state.step ? 'done' : n === state.step ? 'active' : 'todo';
+    dot.className = `step-dot ${cls}`;
+    dot.textContent = n < state.step ? '✓' : n;
+    const lbl = document.createElement('div');
+    lbl.className = `step-label${n === state.step ? ' active' : ''}`;
+    lbl.textContent = s.label;
+    node.appendChild(dot);
+    node.appendChild(lbl);
+    bar.appendChild(node);
+  });
+}
+
+function goTo(step) {
+  state.step = step;
+  save();
+  renderProgress();
+  renderStep();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function btnRow(backFn, nextFn, nextLabel, hint) {
+  const row = document.createElement('div');
+  row.className = 'btn-row';
+  if(backFn) {
+    const b = document.createElement('button');
+    b.className = 'btn-secondary'; b.textContent = '← Back';
+    b.onclick = backFn; row.appendChild(b);
+  }
+  if(hint) {
+    const h = document.createElement('span');
+    h.className = 'step-hint'; h.textContent = hint; row.appendChild(h);
+  }
+  if(nextFn) {
+    const n = document.createElement('button');
+    n.className = 'btn-primary'; n.textContent = nextLabel || 'Continue →';
+    n.onclick = nextFn; row.appendChild(n);
+  }
+  return row;
+}
+
+function readinessInsight() {
+  const rows = DIMENSIONS.map(d => {
+    const sc = d.qs.map((_,i) => state.readiness[`${d.code}${i+1}`]).filter(v => typeof v === 'number');
+    return {name:d.name, avg: sc.length ? sc.reduce((a,b)=>a+b,0)/sc.length : null};
+  }).filter(r => r.avg !== null);
+  if(rows.length < 4) return '';
+  const max = Math.max(...rows.map(r=>r.avg)), min = Math.min(...rows.map(r=>r.avg));
+  if(max - min < 0.5) return 'You scored your business fairly evenly across the areas. We will look for the best place to start together on the day.';
+  const list = a => a.length <= 2 ? a.join(' and ') : 'several areas';
+  const hi = rows.filter(r=>r.avg===max).map(r=>r.name), lo = rows.filter(r=>r.avg===min).map(r=>r.name);
+  return `You rated ${list(hi)} highest. ${list(lo)} came out lowest, so we will look closely at ${lo.length>1?'those':'it'} on the day.`;
+}
+
+function renderStep() {
+  const main = document.getElementById('mainContent');
+  main.innerHTML = '';
+  const s = state.step;
+
+  if(s === 0) {
+    const hasPass = !!getPass();
+    main.innerHTML = `
+      <div class="welcome-hero">
+        <div class="welcome-title">AI Leadership Workshop<br>Pre-work</div>
+        <div class="welcome-sub">Before we meet, we'd like to hear from you. Your answers shape what we focus on in the room, so the more openly you share, the more useful the day will be for you and your business.</div>
+        <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:8px;padding:14px 16px;margin-bottom:20px;">
+          <p style="color:#fff;font-size:13px;font-weight:600;margin-bottom:8px;">Before you start:</p>
+          <p style="color:rgba(255,255,255,0.88);font-size:13px;line-height:1.7;margin-bottom:8px;">There are no right or wrong answers. Answer as you are today. Honest beats aspirational.</p>
+          <p style="color:rgba(255,255,255,0.88);font-size:13px;line-height:1.7;margin-bottom:8px;">Think about your business as a whole. If you are not sure about something, choose "Not sure". That is useful for us to know too. When we ask about a challenge, pick one real problem you would like to tackle first.</p>
+          <p style="color:rgba(255,255,255,0.88);font-size:13px;line-height:1.7;">Not every challenge needs AI. Sometimes the answer is a simpler process, better data or a stronger team. We will work out together what fits your business.</p>
+        </div>
+        <div class="welcome-meta">
+          <span class="meta-pill">⏱ 15-20 minutes</span>
+          <span class="meta-pill">🔒 Confidential: used only to prepare your workshop</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="font-size:18px;">What we'll cover</div>
+        <div class="card-sub">Six short steps. Each one helps us understand where you are and what matters most to you.</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px;">
+          ${[
+            ['About you','Your role, business and sector'],
+            ['Your starting point','The tools you use and where you are with AI'],
+            ['A business challenge','One real problem you would like to fix'],
+            ['Readiness check','Eight areas, in your honest view'],
+            ['Your question','What you most want to take away'],
+            ['Review and submit','Check your answers, then send them to us']
+          ].map(([t,sub],i)=>`
+            <div style="display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border:1px solid var(--border-light);border-radius:8px;">
+              <span style="width:22px;height:22px;background:var(--navy);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0;margin-top:1px;">${i+1}</span>
+              <span><strong style="display:block;font-size:12px;font-weight:600;color:var(--navy);margin-bottom:2px;">${t}</strong><span style="font-size:11px;color:var(--text-muted);line-height:1.4;">${sub}</span></span>
+            </div>`).join('')}
+        </div>
+        ${hasPass ? '' : `<div class="field" style="max-width:340px;margin-bottom:24px;"><label for="f_code">Access code <span class="req">*</span></label><input id="f_code" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="From your EO invitation"></div>`}
+        <div id="welcomeBtnRow"></div>
+      </div>`;
+    document.getElementById('welcomeBtnRow').appendChild(btnRow(null, async (ev)=>{
+      const btn = ev.currentTarget;
+      clearErrors(main);
+      if(getPass()) { goTo(1); return; }
+      const code = document.getElementById('f_code').value.trim();
+      if(!code) { failOn([['f_code','Please enter the access code from your invitation.']]); return; }
+      const label = btn.textContent;
+      btn.disabled = true; btn.textContent = 'Checking…';
+      try {
+        const res = await fetch('/api/verify-code', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({code})});
+        const data = await res.json().catch(()=>({}));
+        if(res.ok && data.success) { setPass(data.token, data.exp); goTo(1); return; }
+        showFieldError('f_code', data.error || 'That code is not right. Please check your invitation and try again.');
+      } catch(e) {
+        showFieldError('f_code', 'Could not reach the service. Please check your connection and try again.');
+      }
+      btn.disabled = false; btn.textContent = label;
+    }, "Let's begin →", ''));
+    if(window._gateMsg) { showFieldError('f_code', window._gateMsg); }
+    window._gateMsg = '';
+    const codeBox = document.getElementById('f_code');
+    if(codeBox) codeBox.addEventListener('keydown', (e)=>{
+      if(e.key === 'Enter') { e.preventDefault(); document.querySelector('#welcomeBtnRow .btn-primary').click(); }
+    });
+  }
+
+  else if(s === 1) {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="card-title">About you</div>
+      <div class="card-sub">Tell us a little about you and your business.</div>
+      <div class="req-note">* Required</div>
+      <div class="field-group">
+        <div class="field-row">
+          <div class="field"><label>Your name <span class="req">*</span></label><input id="f_name" value="${state.about.name}" placeholder="Full name"></div>
+          <div class="field"><label>Your role / title <span class="req">*</span></label><input id="f_role" value="${state.about.role}" placeholder="e.g. CEO, COO, Head of Digital"></div>
+        </div>
+        <div class="field"><label>Company / organisation name <span class="req">*</span></label><input id="f_company" value="${state.about.company}" placeholder="Organisation name"></div>
+        <div class="field"><label>Your email address <span class="req">*</span></label><input id="f_email" type="email" value="${state.about.email||''}" placeholder="you@yourcompany.com"></div>
+        <div class="field-row">
+          <div class="field"><label>Sector <span class="req">*</span></label><select id="f_sector"><option value="">Select sector…</option>${SECTORS.map(s=>`<option value="${s}"${state.about.sector===s?' selected':''}>${s}</option>`).join('')}</select></div>
+          <div class="field"><label>Organisation size <span class="req">*</span></label><select id="f_orgsize"><option value="">Number of employees…</option>${ORG_SIZES.map(s=>`<option value="${s}"${state.about.orgSize===s?' selected':''}>${s}</option>`).join('')}</select></div>
+        </div>
+      </div>`;
+    const collectAbout = ()=>({
+      name:document.getElementById('f_name').value.trim(),
+      role:document.getElementById('f_role').value.trim(),
+      company:document.getElementById('f_company').value.trim(),
+      email:document.getElementById('f_email').value.trim(),
+      sector:document.getElementById('f_sector').value,
+      orgSize:document.getElementById('f_orgsize').value
+    });
+    card.appendChild(btnRow(()=>{state.about=collectAbout();goTo(0);}, ()=>{
+      clearErrors(card);
+      const a=collectAbout(); state.about=a; save();
+      const errs=[];
+      if(a.name.length<2||isJunk(a.name)) errs.push(['f_name','Please enter your name.']);
+      if(a.role.length<2||isJunk(a.role)) errs.push(['f_role','Please enter your role or title.']);
+      if(a.company.length<2||isJunk(a.company)) errs.push(['f_company','Please enter your organisation name.']);
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a.email)) errs.push(['f_email','Please enter a valid email address.']);
+      if(!a.sector) errs.push(['f_sector','Please choose your sector.']);
+      if(!a.orgSize) errs.push(['f_orgsize','Please choose your organisation size.']);
+      if(failOn(errs)) return;
+      goTo(2);
+    },'Continue →','Step 1 of 6'));
+    main.appendChild(card);
+  }
+
+  else if(s === 2) {
+    const card = document.createElement('div');
+    card.className = 'card';
+    const ai0 = state.ai;
+    card.innerHTML = `
+      <div class="card-title">Your starting point with AI</div>
+      <div class="card-sub">Tell us where your business is today, and which tools you use. There are no right answers. This helps us pitch the day at the right level.</div>
+      <div class="req-note">* Required</div>
+      <div class="section-label">Where is your business with AI today? <span class="req">*</span></div>
+      <div class="stage-grid" id="stageGrid">
+        ${ADOPTION_STAGES.map(st=>`
+          <label class="stage-option${ai0.stage===st.value?' selected':''}" onclick="this.querySelectorAll('input')[0].checked=true;document.querySelectorAll('.stage-option').forEach(x=>x.classList.remove('selected'));this.classList.add('selected');window._aiStage='${st.value}';clearOne('stageGrid')">
+            <input type="radio" name="stage" value="${st.value}"${ai0.stage===st.value?' checked':''} style="accent-color:var(--navy)">
+            <div class="stage-option-text"><strong>${st.label}</strong><span>${st.desc}</span></div>
+          </label>`).join('')}
+      </div>
+      <div style="margin-top:24px;" class="section-label">How confident do you feel about AI yourself? <span class="req">*</span></div>
+      <div class="confidence-wrap">
+        <div class="conf-row" id="confRow">${[1,2,3,4,5].map(v=>`<button type="button" class="likert-btn conf-btn${ai0.confidence===v?' selected':''}" data-v="${v}">${v}</button>`).join('')}</div>
+        <div class="confidence-labels"><span>1 - Not at all</span><span>5 - Very confident</span></div>
+      </div>
+      <div class="section-label" style="margin-top:28px;">Your tools</div>
+      <div class="field-group">
+        <div class="field"><label>Which systems does your business use regularly? <span class="req">*</span></label><div class="tick-help">Tick all that apply.</div>${tickGroup('tg_systems',SYSTEM_OPTIONS,SYSTEM_EXITS,ai0.systems,ai0.systemsOther)}</div>
+        <div class="field"><label>Which AI tools have you or your team used in the last 3 months? <span class="req">*</span></label><div class="tick-help">Tick all that apply.</div>${tickGroup('tg_aitools',AI_TOOL_OPTIONS,AI_TOOL_EXITS,ai0.aiTools,ai0.aiToolsOther)}</div>
+        <div class="field"><label>How often do you personally use AI tools? <span class="req">*</span></label><select id="f_freq"><option value="">Select…</option>${FREQUENCIES.map(v=>`<option value="${v}"${ai0.frequency===v?' selected':''}>${v}</option>`).join('')}</select></div>
+        <div class="field"><label>Which AI tools will you be able to use on the day? <span class="req">*</span></label><div class="tick-help">We ask so we can plan the hands-on exercises. Your company may restrict some tools.</div>${tickGroup('tg_onday',ONDAY_OPTIONS,ONDAY_EXITS,ai0.onDay,ai0.onDayOther)}</div>
+      </div>`;
+    window._aiStage = state.ai.stage;
+    ['tg_systems','tg_aitools','tg_onday'].forEach(id => wireTicks(card, id));
+    card.querySelectorAll('.conf-btn').forEach(b=>{
+      b.onclick=()=>{
+        state.ai.confidence=parseInt(b.dataset.v,10);
+        card.querySelectorAll('.conf-btn').forEach(x=>x.classList.toggle('selected',x===b));
+        clearOne('confRow');
+        save();
+      };
+    });
+    const collectAI = ()=>{
+      const g1=readTicks(card,'tg_systems'), g2=readTicks(card,'tg_aitools'), g3=readTicks(card,'tg_onday');
+      return {
+        stage: window._aiStage || document.querySelector('input[name=stage]:checked')?.value || '',
+        confidence: state.ai.confidence,
+        systems:g1.values, systemsOther:g1.other,
+        aiTools:g2.values, aiToolsOther:g2.other,
+        frequency:document.getElementById('f_freq').value,
+        onDay:g3.values, onDayOther:g3.other
+      };
+    };
+    card.appendChild(btnRow(()=>{state.ai=collectAI();goTo(1);}, ()=>{
+      clearErrors(card);
+      const ai=collectAI(); state.ai=ai; save();
+      const errs=[];
+      const tickErr=(id,vals,other,none)=>{
+        if(!vals.length) errs.push([id,none]);
+        else if(vals.includes('Other') && other.length<2) errs.push([id,'Please say what "Other" is.']);
+      };
+      if(!ai.stage) errs.push(['stageGrid','Please choose the stage that fits you best.']);
+      if(!ai.confidence) errs.push(['confRow','Please choose a number from 1 to 5.']);
+      tickErr('tg_systems',ai.systems,ai.systemsOther,'Please tick at least one, or choose "None of these".');
+      tickErr('tg_aitools',ai.aiTools,ai.aiToolsOther,'Please tick at least one, or choose "None yet".');
+      if(!ai.frequency) errs.push(['f_freq','Please choose how often you use AI tools.']);
+      tickErr('tg_onday',ai.onDay,ai.onDayOther,'Please tick at least one, or choose "Not sure yet".');
+      if(failOn(errs)) return;
+      goTo(3);
+    },'Continue →','Step 2 of 6'));
+    main.appendChild(card);
+  }
+
+  else if(s === 3) {
+    const card = document.createElement('div');
+    card.className = 'card';
+    const c0 = state.challenge;
+    card.innerHTML = `
+      <div class="card-title">Your business challenge</div>
+      <div class="card-sub">Think about what keeps you awake at night in your business right now. Pick the one problem you would most like to fix first. It becomes the working example for your session, so the more specific you are, the more useful the day will be.</div>
+      <div class="req-note">* Required</div>
+      <div class="field-group">
+        <div class="field"><label>What is the problem, in your own words? <span class="req">*</span></label><textarea id="f_challenge" placeholder="e.g. Our proposals take too long, and we lose deals to competitors who reply faster.">${c0.description}</textarea></div>
+        <div class="field"><label>Why does it matter to your business? <span class="req">*</span></label><textarea id="f_why" placeholder="e.g. Faster proposals would win us more work and free up senior time.">${c0.whyItMatters}</textarea></div>
+        <div class="section-label" style="margin-top:4px;">Business outcome</div>
+        <div class="field"><label>What are you aiming for? <span class="req">*</span></label><select id="f_outcome"><option value="">Select outcome type…</option>${OUTCOME_CATEGORIES.map(c=>`<option value="${c}"${c0.outcomeCategory===c?' selected':''}>${c}</option>`).join('')}</select></div>
+        <div class="field"><label>How would you measure success? <span class="req">*</span></label><input id="f_metric" value="${escAttr(c0.metric)}" placeholder="e.g. Average proposal turnaround time"></div>
+        <div class="field"><label>What is that measured in? <span class="req">*</span></label><select id="f_unit"><option value="">Select a unit…</option>${UNITS.concat(['Other']).map(u=>`<option value="${u}"${c0.unit===u?' selected':''}>${u}</option>`).join('')}</select><input id="f_unit_other" class="tick-other" placeholder="Please say which unit" value="${escAttr(c0.unitOther||'')}"${c0.unit==='Other'?'':' hidden'}></div>
+        <div class="section-label" style="margin-top:4px;">Where you are today</div>
+        <div class="field-row">
+          <div class="field"><label>Do you know your current number? <span class="req">*</span></label><select id="f_bknown"><option value="">Select…</option>${['Yes, exactly','Approximately','No, not yet'].map(v=>`<option value="${v}"${c0.baselineKnown===v?' selected':''}>${v}</option>`).join('')}</select></div>
+          <div class="field"><label>Your current number</label><input id="f_baseline" inputmode="decimal" value="${escAttr(c0.baseline)}" placeholder="e.g. 5"></div>
+        </div>
+        <div class="field"><label>What would good look like in 90 days? <span class="req">*</span></label><input id="f_target" inputmode="decimal" value="${escAttr(c0.target)}" placeholder="e.g. 2"><div class="tick-help">A number, in the same unit.</div></div>
+      </div>`;
+    const bk=card.querySelector('#f_bknown'), bl=card.querySelector('#f_baseline'), un=card.querySelector('#f_unit'), uo=card.querySelector('#f_unit_other');
+    const syncBaseline=()=>{
+      const none = bk.value==='No, not yet';
+      bl.disabled = none;
+      if(none) { bl.value=''; bl.placeholder='Not needed yet'; } else { bl.placeholder='e.g. 5'; }
+    };
+    bk.addEventListener('change',syncBaseline); syncBaseline();
+    un.addEventListener('change',()=>{ uo.hidden = un.value!=='Other'; if(un.value!=='Other') uo.value=''; });
+    const collectChallenge=()=>({
+      description:document.getElementById('f_challenge').value.trim(),
+      whyItMatters:document.getElementById('f_why').value.trim(),
+      outcomeCategory:document.getElementById('f_outcome').value,
+      metric:document.getElementById('f_metric').value.trim(),
+      unit:un.value,
+      unitOther:uo.value.trim(),
+      baselineKnown:bk.value,
+      baseline:cleanNum(bl.value),
+      target:cleanNum(document.getElementById('f_target').value)
+    });
+    card.appendChild(btnRow(()=>{state.challenge=collectChallenge();goTo(2);}, ()=>{
+      clearErrors(card);
+      const c=collectChallenge(); state.challenge=c; save();
+      const errs=[];
+      if(c.description.length<MIN_TEXT||isJunk(c.description)) errs.push(['f_challenge','Please describe the problem in a sentence or two.']);
+      if(c.whyItMatters.length<MIN_TEXT||isJunk(c.whyItMatters)) errs.push(['f_why','Please say why it matters to your business.']);
+      if(!c.outcomeCategory) errs.push(['f_outcome','Please choose what you are aiming for.']);
+      if(c.metric.length<3||!/[a-z]/i.test(c.metric)||isJunk(c.metric)) errs.push(['f_metric','Say what you would measure, for example "average proposal turnaround time".']);
+      if(!c.unit) errs.push(['f_unit','Please choose a unit.']);
+      else if(c.unit==='Other' && c.unitOther.length<2) errs.push(['f_unit_other','Please say which unit.']);
+      if(!c.baselineKnown) errs.push(['f_bknown','Please choose an answer.']);
+      const known = c.baselineKnown==='Yes, exactly'||c.baselineKnown==='Approximately';
+      if(known && !isNum(c.baseline)) errs.push(['f_baseline','Enter your current number, for example 5, or choose "No, not yet".']);
+      if(!isNum(c.target)) errs.push(['f_target','Enter a number, for example 2, in the same unit.']);
+      if(failOn(errs)) return;
+      state.challenge.baseline = c.baseline.replace(/,/g,'');
+      state.challenge.target = c.target.replace(/,/g,'');
+      save();
+      goTo(4);
+    },'Continue →','Step 3 of 6'));
+    main.appendChild(card);
+  }
+
+  else if(s === 4) {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `<div class="card-title">Readiness check</div><div class="card-sub">For each statement, tell us how true it is for your business right now. If you honestly do not know, choose "Not sure". That is useful for us to know too.</div>
+    <div class="req-note">All questions in this section are required.</div>
+    <div class="likert-scale-header">
+      <span class="likert-scale-label left">Strongly disagree</span>
+      <div class="likert-scale-nums">
+        <div class="likert-scale-num">1</div>
+        <div class="likert-scale-num">2</div>
+        <div class="likert-scale-num">3</div>
+        <div class="likert-scale-num">4</div>
+        <div class="likert-scale-num">5</div>
+      </div>
+      <span class="likert-scale-label right">Strongly agree</span>
+    </div>`;
+
+    DIMENSIONS.forEach(dim => {
+      const wrap = document.createElement('div');
+      wrap.className = 'readiness-dimension';
+      wrap.innerHTML = `<div class="dim-header"><span class="dim-badge">${dim.code}</span><span class="dim-name">${dim.name}</span></div>`;
+      dim.qs.forEach((q,qi) => {
+        const qid = `${dim.code}${qi+1}`;
+        const curVal = state.readiness[qid];
+        const qwrap = document.createElement('div');
+        qwrap.className = 'readiness-q';
+        qwrap.id = `rq_${qid}`;
+        qwrap.innerHTML = `<div class="readiness-q-text">${q}</div>`;
+        const lrow = document.createElement('div');
+        lrow.className = 'likert-row';
+        [1,2,3,4,5].forEach(v => {
+          const btn = document.createElement('button');
+          btn.className = 'likert-btn' + (curVal===v?' selected':'');
+          btn.textContent = v;
+          btn.setAttribute('data-qid', qid);
+          btn.setAttribute('data-val', v);
+          btn.onclick = function() {
+            state.readiness[qid] = v; clearOne(`rq_${qid}`);
+            document.querySelectorAll(`.likert-btn[data-qid="${qid}"]`).forEach(b=>b.classList.remove('selected'));
+            document.querySelector(`.likert-ns[data-qid="${qid}"]`)?.classList.remove('selected');
+            this.classList.add('selected');
+            save();
+          };
+          lrow.appendChild(btn);
+        });
+        const ns = document.createElement('button');
+        ns.className = 'likert-ns' + (curVal===null?' selected':'');
+        ns.textContent = 'Not sure';
+        ns.setAttribute('data-qid', qid);
+        ns.onclick = function() {
+          state.readiness[qid] = null; clearOne(`rq_${qid}`);
+          document.querySelectorAll(`.likert-btn[data-qid="${qid}"]`).forEach(b=>b.classList.remove('selected'));
+          this.classList.add('selected');
+          save();
+        };
+        lrow.appendChild(ns);
+        qwrap.appendChild(lrow);
+        wrap.appendChild(qwrap);
+      });
+      card.appendChild(wrap);
+    });
+
+    card.appendChild(btnRow(()=>goTo(3), ()=>{
+      clearErrors(card);
+      const missing = DIMENSIONS.flatMap(d=>d.qs.map((_,i)=>`${d.code}${i+1}`)).filter(id=>state.readiness[id]===undefined);
+      if(failOn(missing.map(id=>[`rq_${id}`,'Choose 1 to 5, or Not sure.']))) return;
+      goTo(5);
+    },'Continue →','Step 4 of 6'));
+    main.appendChild(card);
+  }
+
+  else if(s === 5) {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="card-title">Your question for the room</div>
+      <div class="card-sub">What is the one question you would most like answered on the day? It shapes how we spend our time together.</div>
+      <div class="req-note">* Required</div>
+      <div class="field-group">
+        <div class="field"><label>What would you most like to leave the workshop knowing? <span class="req">*</span></label><textarea id="f_wq" style="min-height:100px;" placeholder="e.g. How do we decide which AI opportunities are worth pursuing first, given where we are today?">${state.workshop.question}</textarea></div>
+        <div class="field"><label>Anything else you'd like us to know beforehand? (optional)</label><textarea id="f_ctx" placeholder="Any context that would help the facilitator prepare for your session.">${state.workshop.context}</textarea></div>
+      </div>`;
+    const collectWS=()=>({question:document.getElementById('f_wq').value.trim(),context:document.getElementById('f_ctx').value.trim()});
+    card.appendChild(btnRow(()=>{state.workshop=collectWS();goTo(4);}, ()=>{
+      clearErrors(card);
+      const w=collectWS(); state.workshop=w; save();
+      if(w.question.length<MIN_TEXT||isJunk(w.question)) { failOn([['f_wq','Please tell us what you would most like to take away.']]); return; }
+      goTo(6);
+    },'Review & submit →','Step 5 of 6'));
+    main.appendChild(card);
+  }
+
+  else if(s === 6) {
+    const readinessSummary = DIMENSIONS.map(d=>{
+      const scores = d.qs.map((_,i)=>state.readiness[`${d.code}${i+1}`]);
+      const avg = scores.filter(v=>v!==null&&v!==undefined).reduce((a,b)=>a+b,0) / scores.filter(v=>v!==null&&v!==undefined).length;
+      return {code:d.code,name:d.name,avg:isNaN(avg)?'—':avg.toFixed(1)};
+    });
+
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="card-title">Almost done. Check your answers.</div>
+      <div class="card-sub">Take a moment to look everything over. Use Back on any step to change an answer.</div>
+      <div class="review-section">
+        <div class="review-section-title">About you</div>
+        <div class="review-row"><span class="review-row-label">Name</span><span class="review-row-value">${state.about.name}</span></div>
+        <div class="review-row"><span class="review-row-label">Role</span><span class="review-row-value">${state.about.role}</span></div>
+        <div class="review-row"><span class="review-row-label">Company</span><span class="review-row-value">${state.about.company}</span></div>
+        <div class="review-row"><span class="review-row-label">Sector</span><span class="review-row-value">${state.about.sector}</span></div>
+        <div class="review-row"><span class="review-row-label">Size</span><span class="review-row-value">${state.about.orgSize} employees</span></div>
+      </div>
+      <div class="review-section">
+        <div class="review-section-title">AI starting point</div>
+        <div class="review-row"><span class="review-row-label">Stage</span><span class="review-row-value">${ADOPTION_STAGES.find(a=>a.value===state.ai.stage)?.label||state.ai.stage}</span></div>
+        <div class="review-row"><span class="review-row-label">AI confidence</span><span class="review-row-value">${state.ai.confidence} / 5</span></div>
+        <div class="review-row"><span class="review-row-label">Your AI use</span><span class="review-row-value">${state.ai.frequency}</span></div>
+      </div>
+      <div class="review-section">
+        <div class="review-section-title">Business challenge</div>
+        <div class="review-row"><span class="review-row-label">Challenge</span><span class="review-row-value" style="max-width:320px;">${state.challenge.description}</span></div>
+        <div class="review-row"><span class="review-row-label">Outcome type</span><span class="review-row-value">${state.challenge.outcomeCategory}</span></div>
+        <div class="review-row"><span class="review-row-label">Success measure</span><span class="review-row-value">${state.challenge.metric}</span></div>
+        <div class="review-row"><span class="review-row-label">Now to 90 days</span><span class="review-row-value">${state.challenge.baseline||'not known yet'} to ${state.challenge.target} ${state.challenge.unit==='Other'?state.challenge.unitOther:state.challenge.unit}</span></div>
+      </div>
+      <div class="review-section">
+        <div class="review-section-title">Readiness check: your average by area</div>
+        <div class="readiness-mini">${readinessSummary.map(r=>`<span class="readiness-mini-item"><strong>${r.name}</strong> ${r.avg}</span>`).join('')}</div>
+        ${readinessInsight() ? `<div class="insight">${readinessInsight()}</div>` : ''}
+      </div>
+      <div class="review-section">
+        <div class="review-section-title">Workshop question</div>
+        <div style="font-size:14px;color:var(--text);font-style:italic;line-height:1.6;">"${state.workshop.question}"</div>
+      </div>
+      <div class="consent-box">
+        <div class="consent-text">Xampli Ltd is responsible for your responses. We use them only to prepare and personalise this workshop, measure progress afterwards, and send you a short follow-up about 90 days after the session. Only the facilitation team sees individual answers. EO Nairobi receives anonymised, group-level results only. Responses are stored in Microsoft SharePoint, hosted in the United Kingdom, which is outside Kenya. They are summarised for the facilitators using AI tools (Anthropic's Claude) acting on our behalf, on terms that do not use your data to train AI models. We keep responses for 12 months after the workshop, then delete them. To see, correct or delete your answers, email <a href="mailto:hello@xampli.com" style="color:var(--navy);">hello@xampli.com</a>.</div>
+        <label class="consent-check" id="consentData"><input type="checkbox" id="cb_data"${state.consents.data?' checked':''}><span>I agree to my answers being used, stored and processed as described above, including AI-assisted analysis and storage outside Kenya. <span class="req">*</span></span></label>
+        <label class="consent-check" id="consentFollow"><input type="checkbox" id="cb_follow"${state.consents.followUp?' checked':''}><span>I may be contacted about 90 days after the workshop for a short follow-up. <span class="req">*</span></span></label>
+        <label class="consent-check"><input type="checkbox" id="cb_quote"${state.consents.quoting?' checked':''}><span>Optional: my anonymised answers may be quoted in Xampli learning materials or reports.</span></label>
+      </div>
+      <div class="submit-error" id="submitError" style="display:none;"></div>`;
+
+    const submitBtn = document.createElement('button');
+    submitBtn.className = 'btn-primary';
+    submitBtn.textContent = 'Submit pre-work →';
+    const readConsents = ()=>({data:card.querySelector('#cb_data').checked, followUp:card.querySelector('#cb_follow').checked, quoting:card.querySelector('#cb_quote').checked});
+    ['cb_data','cb_follow','cb_quote'].forEach(id=>{
+      const cb = card.querySelector('#'+id);
+      cb.addEventListener('change',()=>{
+        state.consents = readConsents(); save();
+        const lab = cb.closest('.consent-check');
+        lab.classList.remove('error');
+        if(lab._err) { lab._err.remove(); lab._err = null; }
+      });
+    });
+    const showSubmitError = (msg)=>{ const e=document.getElementById('submitError'); e.textContent=msg; e.style.display='block'; };
+    submitBtn.onclick = async ()=>{
+      clearErrors(card);
+      document.getElementById('submitError').style.display = 'none';
+      state.consents = readConsents(); save();
+      const errs = [];
+      if(!state.consents.data) errs.push(['consentData','Please agree to this to submit.']);
+      if(!state.consents.followUp) errs.push(['consentFollow','Please agree to this to submit.']);
+      if(failOn(errs)) return;
+
+      const pass = getPass();
+      if(!pass) { window._gateMsg = 'Please enter the access code again to submit. Your answers are saved.'; goTo(0); return; }
+
+      submitBtn.textContent = 'Submitting…';
+      submitBtn.disabled = true;
+
+      const readiness = {};
+      DIMENSIONS.forEach(dim => {
+        dim.qs.forEach((_,i) => {
+          const qid = `${dim.code}${i+1}`;
+          readiness[qid] = state.readiness[qid] !== undefined ? state.readiness[qid] : null;
+        });
+      });
+
+      const nameParts = (state.about.name || '').trim().split(/\s+/);
+      const firstName = nameParts[0] || '';
+      const lastName = nameParts.slice(1).join(' ') || '';
+
+      const payload = {
+        cohortId: 'EO-KE-2027-001',
+        firstName,
+        lastName,
+        jobTitle: state.about.role,
+        organisation: state.about.company,
+        email: state.about.email || '',
+        consent: true,
+        consentFollowUp: true,
+        consentQuoting: !!state.consents.quoting,
+        readiness,
+        sector: state.about.sector,
+        orgSize: state.about.orgSize,
+        aiStage: state.ai.stage,
+        aiConfidence: state.ai.confidence,
+        aiExistingUse: ['[Form B]','Systems used: '+joinList(state.ai.systems,state.ai.systemsOther),'AI tools used (last 3 months): '+joinList(state.ai.aiTools,state.ai.aiToolsOther),'Personal AI use: '+state.ai.frequency,'AI tools available on the day: '+joinList(state.ai.onDay,state.ai.onDayOther)].join('\n'),
+        challengeDescription: state.challenge.description,
+        challengeWhyItMatters: state.challenge.whyItMatters,
+        outcomeCategory: state.challenge.outcomeCategory,
+        metric: state.challenge.metric,
+        baselineKnown: state.challenge.baselineKnown,
+        baseline: state.challenge.baseline ? state.challenge.baseline+' '+(state.challenge.unit==='Other'?state.challenge.unitOther:state.challenge.unit) : '',
+        target: state.challenge.target+' '+(state.challenge.unit==='Other'?state.challenge.unitOther:state.challenge.unit),
+        workshopQuestion: state.workshop.question,
+        workshopContext: state.workshop.context
+      };
+
+      try {
+        const res = await fetch('/api/submit-workshop', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json', 'x-workshop-pass': pass},
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(()=>({}));
+
+        if (res.status === 401) {
+          clearPass();
+          window._gateMsg = 'Your access has timed out. Please enter the access code again. Your answers are saved.';
+          goTo(0);
+          return;
+        }
+        if (!res.ok || !data.success) {
+          console.error('Submission error:', data);
+          submitBtn.textContent = 'Submit pre-work →';
+          submitBtn.disabled = false;
+          showSubmitError('Something went wrong submitting your responses. Please try again, or contact hello@xampli.com if the problem persists.');
+          return;
+        }
+
+        goTo(7);
+
+      } catch (err) {
+        console.error('Network error:', err);
+        submitBtn.textContent = 'Submit pre-work →';
+        submitBtn.disabled = false;
+        showSubmitError('Could not reach the submission service. Please check your connection and try again.');
+      }
+    };
+
+    const row = document.createElement('div');
+    row.className = 'btn-row';
+    const back = document.createElement('button');
+    back.className = 'btn-secondary'; back.textContent = '← Back';
+    back.onclick = ()=>goTo(5);
+    row.appendChild(back);
+    row.appendChild(submitBtn);
+    card.appendChild(row);
+    main.appendChild(card);
+  }
+
+  else if(s === 7) {
+    localStorage.removeItem('xampli_eo_draft_v2');
+    clearPass();
+    const card = document.createElement('div');
+    card.className = 'card thankyou-card';
+    card.innerHTML = `
+      <div class="thankyou-icon">✓</div>
+      <div class="thankyou-title">Thank you, ${state.about.name.split(' ')[0]}!</div>
+      <div class="thankyou-sub" style="margin-top:8px;">We have your answers. We will use them to shape the workshop around you and your business. We look forward to seeing you there.</div>
+      <div style="margin-top:28px;padding-top:24px;border-top:1px solid var(--border-light);font-size:13px;color:var(--text-muted);">Questions before the workshop? Contact us at <a href="mailto:hello@xampli.com" style="color:var(--navy);">hello@xampli.com</a></div>`;
+    main.appendChild(card);
+  }
+}
+
+renderProgress();
+renderStep();
+</script>
+</body>
+</html>
