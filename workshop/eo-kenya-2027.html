@@ -164,6 +164,11 @@ input[type=range].conf-slider{width:100%;accent-color:var(--navy);cursor:pointer
 .readiness-q.error{border-left:3px solid var(--red);padding-left:10px;}
 .submit-error{font-size:13px;color:var(--red);margin:0 0 12px;}
 .consent-check.error{outline:1px solid var(--red);border-radius:6px;padding:8px;}
+
+.consent-check input,.tick input{width:20px;height:20px;}
+.consent-check input{margin-top:0;}
+.client-badge{white-space:nowrap;}
+@media(max-width:520px){.badge-more{display:none;}.site-header{padding:0 16px;}}
 </style>
 </head>
 <body>
@@ -252,7 +257,7 @@ input[type=range].conf-slider{width:100%;accent-color:var(--navy);cursor:pointer
   </g>
 </svg>
   </div>
-  <span class="client-badge">EO Kenya · AI Leadership Workshop</span>
+  <span class="client-badge">EO Kenya<span class="badge-more"> · AI Leadership Workshop</span></span>
 </header>
 
 <!-- PROGRESS BAR -->
