@@ -165,6 +165,17 @@ input[type=range].conf-slider{width:100%;accent-color:var(--navy);cursor:pointer
 .submit-error{font-size:13px;color:var(--red);margin:0 0 12px;}
 .consent-check.error{outline:1px solid var(--red);border-radius:6px;padding:8px;}
 
+.tick-help{font-size:12px;color:var(--text-muted);margin-top:-2px;}
+.tick-group{display:grid;grid-template-columns:1fr;gap:6px;border-radius:var(--radius);}
+@media(min-width:620px){.tick-group{grid-template-columns:1fr 1fr;}}
+.tick{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius);background:#fff;cursor:pointer;font-size:13px;line-height:1.4;color:var(--text);}
+.tick input{accent-color:var(--navy);margin-top:2px;flex-shrink:0;}
+.tick:has(input:checked){border-color:var(--navy);background:rgba(15,45,90,0.05);}
+.tick.exit{color:var(--text-muted);}
+.tick-other{grid-column:1/-1;font-family:var(--font);font-size:14px;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius);background:#fff;color:var(--text);outline:none;}
+.tick-group.error{outline:1px solid var(--red);outline-offset:3px;}
+.insight{font-size:14px;color:var(--navy);line-height:1.6;margin-top:14px;padding:12px 14px;background:var(--off-white);border-left:3px solid var(--navy);border-radius:4px;}
+
 .consent-check input,.tick input{width:20px;height:20px;}
 .consent-check input{margin-top:0;}
 .client-badge{white-space:nowrap;}
@@ -285,10 +296,48 @@ const DIMENSIONS = [
   {code:'DF',name:'Data Foundations',qs:['We have good, accessible data that could power smarter tools','We actively manage the quality of the data our business relies on']},
   {code:'TE',name:'Technology Enablement',qs:['Our current systems and infrastructure could support new technology','We have identified or are actively looking at AI platforms or tools']},
   {code:'WC',name:'Workforce Capability',qs:['Our people have the skills they need to work alongside new technology','We have a plan for helping our team grow into the skills AI requires']},
-  {code:'ES',name:'Execution Structure',qs:['We have a clear way of running and managing technology projects','When we start a project, there is a named owner, a timeline and a budget']},
+  {code:'ES',name:'Execution Structure',qs:['We have a clear way of running and managing technology projects','Our technology projects have a named owner, a timeline and a budget, as standard']},
   {code:'GA',name:'Governance Awareness',qs:['We have thought about the risks and ethical questions that come with AI','We have guidelines in place for how AI should and should not be used in our business']},
   {code:'VR',name:'Value Realisation Discipline',qs:['We measure whether our technology investments actually deliver results','We track and share the business value that technology brings us']}
 ];
+
+const SYSTEM_OPTIONS = ['Accounting or ERP (Dynamics, SAP Business One, Odoo, Sage, QuickBooks, Tally, Zoho Books)','KRA eTIMS','M-Pesa Paybill or Till','Bank portal','Point of sale','Inventory system','CRM','Payroll or HR','Excel or Google Sheets','Microsoft 365 or Google Workspace','WhatsApp Business','Paper records'];
+const SYSTEM_EXITS = ['None of these','Prefer not to say'];
+const AI_TOOL_OPTIONS = ['ChatGPT','Claude','Microsoft Copilot','Google Gemini','Meta AI in WhatsApp','AI built into tools we already use'];
+const AI_TOOL_EXITS = ['None yet','Prefer not to say'];
+const ONDAY_OPTIONS = ['ChatGPT','Claude','Microsoft Copilot','Google Gemini'];
+const ONDAY_EXITS = ['None, or my company does not allow it','Not sure yet'];
+const FREQUENCIES = ['Daily','Weekly','Monthly','Rarely','Never'];
+const UNITS = ['days','hours per week','percent (%)','KES','USD','count (number of items)'];
+
+const NUM_RE = /^\d{1,3}(,\d{3})+(\.\d+)?$|^\d+(\.\d+)?$/;
+const cleanNum = v => (v||'').trim().replace(/\s/g,'');
+const isNum = v => NUM_RE.test(cleanNum(v));
+const joinList = (vals, other) => (vals||[]).map(v => v==='Other' ? ('Other: ' + (other||'')) : v).join('; ');
+const escAttr = v => String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;');
+
+function tickGroup(id, options, exits, selected, otherText) {
+  const sel = new Set(selected || []);
+  const box = (v, cls) => `<label class="tick${cls||''}"><input type="checkbox" value="${escAttr(v)}"${sel.has(v)?' checked':''}${cls?' data-exit="1"':''}><span>${v}</span></label>`;
+  return `<div class="tick-group" id="${id}">${options.map(v=>box(v)).join('')}<label class="tick"><input type="checkbox" value="Other"${sel.has('Other')?' checked':''} data-other="1"><span>Other</span></label><input type="text" class="tick-other" placeholder="Please say which" value="${escAttr(otherText||'')}"${sel.has('Other')?'':' hidden'}>${exits.map(v=>box(v,' exit')).join('')}</div>`;
+}
+function wireTicks(root, id) {
+  const g = root.querySelector('#'+id);
+  const other = g.querySelector('.tick-other');
+  g.addEventListener('change', e => {
+    const cb = e.target;
+    if(cb.type !== 'checkbox') return;
+    if(cb.dataset.exit && cb.checked) g.querySelectorAll('input[type=checkbox]').forEach(x => { if(x !== cb) x.checked = false; });
+    else if(cb.checked) g.querySelectorAll('input[data-exit]').forEach(x => { x.checked = false; });
+    const oc = g.querySelector('input[data-other]');
+    other.hidden = !oc.checked;
+    if(!oc.checked) other.value = '';
+  });
+}
+function readTicks(root, id) {
+  const g = root.querySelector('#'+id);
+  return {values:[...g.querySelectorAll('input[type=checkbox]:checked')].map(x=>x.value), other:g.querySelector('.tick-other').value.trim()};
+}
 
 const ADOPTION_STAGES = [
   {value:'not_started',label:'Not yet started',desc:'AI is on the radar but nothing is in place yet'},
@@ -305,14 +354,14 @@ const OUTCOME_CATEGORIES = ['Productivity & time saving','Revenue growth','Cost 
 let state = {
   step: 0,
   about: {name:'',company:'',role:'',sector:'',orgSize:''},
-  ai: {stage:'',confidence:null,existingUse:''},
-  challenge: {description:'',whyItMatters:'',outcomeCategory:'',metric:'',baselineKnown:'',baseline:'',target:''},
+  ai: {stage:'',confidence:null,systems:[],systemsOther:'',aiTools:[],aiToolsOther:'',frequency:'',onDay:[],onDayOther:''},
+  challenge: {description:'',whyItMatters:'',outcomeCategory:'',metric:'',unit:'',unitOther:'',baselineKnown:'',baseline:'',target:'',signalType:'',signalText:''},
   readiness: {},
   workshop: {question:'',context:''},
   consents: {data:false,followUp:false,quoting:false}
 };
 try {
-  const saved = localStorage.getItem('xampli_eo_draft');
+  const saved = localStorage.getItem('xampli_eo_draft_v2');
   if(saved) { const d = JSON.parse(saved); if(d.step !== undefined) state = d; }
 } catch(e){}
 if(!state.consents) state.consents = {data:false,followUp:false,quoting:false};
@@ -388,7 +437,7 @@ function failOn(errs) {
 }
 
 function save() {
-  try { localStorage.setItem('xampli_eo_draft', JSON.stringify(state)); } catch(e){}
+  try { localStorage.setItem('xampli_eo_draft_v2', JSON.stringify(state)); } catch(e){}
 }
 
 function renderProgress() {
@@ -444,6 +493,19 @@ function btnRow(backFn, nextFn, nextLabel, hint) {
   return row;
 }
 
+function readinessInsight() {
+  const rows = DIMENSIONS.map(d => {
+    const sc = d.qs.map((_,i) => state.readiness[`${d.code}${i+1}`]).filter(v => typeof v === 'number');
+    return {name:d.name, avg: sc.length ? sc.reduce((a,b)=>a+b,0)/sc.length : null};
+  }).filter(r => r.avg !== null);
+  if(rows.length < 4) return '';
+  const max = Math.max(...rows.map(r=>r.avg)), min = Math.min(...rows.map(r=>r.avg));
+  if(max - min < 0.5) return 'You scored your business fairly evenly across the areas. We will look for the best place to start together on the day.';
+  const list = a => a.length <= 2 ? a.join(' and ') : 'several areas';
+  const hi = rows.filter(r=>r.avg===max).map(r=>r.name), lo = rows.filter(r=>r.avg===min).map(r=>r.name);
+  return `You rated ${list(hi)} highest. ${list(lo)} came out lowest, so we will look closely at ${lo.length>1?'those':'it'} on the day.`;
+}
+
 function renderStep() {
   const main = document.getElementById('mainContent');
   main.innerHTML = '';
@@ -454,28 +516,29 @@ function renderStep() {
     main.innerHTML = `
       <div class="welcome-hero">
         <div class="welcome-title">AI Leadership Workshop<br>Pre-work</div>
-        <div class="welcome-sub">Before we meet, we'd like to hear from you. Your answers will shape what we focus on in the room - so the more openly you share, the more useful the workshop becomes for you and your business.</div>
+        <div class="welcome-sub">Before we meet, we'd like to hear from you. Your answers shape what we focus on in the room, so the more openly you share, the more useful the day will be for you and your business.</div>
         <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:8px;padding:14px 16px;margin-bottom:20px;">
-          <p style="color:#fff;font-size:13px;font-weight:600;margin-bottom:8px;">A few things to keep in mind:</p>
-          <p style="color:rgba(255,255,255,0.88);font-size:13px;line-height:1.7;margin-bottom:8px;">There are no right or wrong answers. Answer as you are today - honest and grounded is far more helpful than what you hope to have in place one day.</p>
-          <p style="color:rgba(255,255,255,0.88);font-size:13px;line-height:1.7;margin-bottom:8px;">Write about your business as a whole. The richer your picture, the sharper our conversation. If something feels uncertain, just select "Not sure" - that is valuable information too. Where we ask about a challenge, choose one real issue you would genuinely like to focus on first in your company.</p>
-          <p style="color:rgba(255,255,255,0.88);font-size:13px;line-height:1.7;">Not every challenge needs AI - sometimes the right answer is a simpler process, better data, or building the right skills in your team. This is about finding out together what fits your business.</p>
+          <p style="color:#fff;font-size:13px;font-weight:600;margin-bottom:8px;">Before you start:</p>
+          <p style="color:rgba(255,255,255,0.88);font-size:13px;line-height:1.7;margin-bottom:8px;">There are no right or wrong answers. Answer as you are today. Honest beats aspirational.</p>
+          <p style="color:rgba(255,255,255,0.88);font-size:13px;line-height:1.7;margin-bottom:8px;">Think about your business as a whole. If you are not sure about something, choose "Not sure". That is useful for us to know too. When we ask about a challenge, pick one real problem you would like to tackle first.</p>
+          <p style="color:rgba(255,255,255,0.88);font-size:13px;line-height:1.7;">Not every challenge needs AI. Sometimes the answer is a simpler process, better data or a stronger team. We will work out together what fits your business.</p>
         </div>
         <div class="welcome-meta">
           <span class="meta-pill">⏱ 15-20 minutes</span>
-          <span class="meta-pill">🔒 Confidential - used only to prepare your workshop</span>
+          <span class="meta-pill">📅 Please complete by 27 January 2027</span>
+          <span class="meta-pill">🔒 Confidential: used only to prepare your workshop</span>
         </div>
       </div>
       <div class="card">
         <div class="card-title" style="font-size:18px;">What we'll cover</div>
-        <div class="card-sub">Six short steps - each one helps us understand where you are and what matters most to you.</div>
+        <div class="card-sub">Six short steps. Each one helps us understand where you are and what matters most to you.</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px;">
           ${[
             ['About you','Your role, business and sector'],
-            ['Your AI starting point','Where your business is on the AI journey'],
-            ['A business challenge','One real problem you\'d like technology to help solve'],
-            ['Readiness check','Eight areas of AI readiness, in your honest view'],
-            ['Your question','What you most want to walk away with'],
+            ['Your starting point','The tools you use and where you are with AI'],
+            ['A business challenge','One real problem you would like to fix'],
+            ['Readiness check','Eight areas, in your honest view'],
+            ['Your question','What you most want to take away'],
             ['Review and submit','Check your answers, then send them to us']
           ].map(([t,sub],i)=>`
             <div style="display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border:1px solid var(--border-light);border-radius:8px;">
@@ -517,7 +580,7 @@ function renderStep() {
     card.className = 'card';
     card.innerHTML = `
       <div class="card-title">About you</div>
-      <div class="card-sub">Tell us a little about yourself and your organisation.</div>
+      <div class="card-sub">Tell us a little about you and your business.</div>
       <div class="req-note">* Required</div>
       <div class="field-group">
         <div class="field-row">
@@ -558,28 +621,33 @@ function renderStep() {
   else if(s === 2) {
     const card = document.createElement('div');
     card.className = 'card';
+    const ai0 = state.ai;
     card.innerHTML = `
-      <div class="card-title">Your AI starting point</div>
-      <div class="card-sub">Help us understand where your business is today with AI. There is no right answer - this helps us pitch the workshop at the right level for you.</div>
+      <div class="card-title">Your starting point with AI</div>
+      <div class="card-sub">Tell us where your business is today, and which tools you use. There are no right answers. This helps us pitch the day at the right level.</div>
       <div class="req-note">* Required</div>
-      <div class="section-label">Where are you now? <span class="req">*</span></div>
+      <div class="section-label">Where is your business with AI today? <span class="req">*</span></div>
       <div class="stage-grid" id="stageGrid">
-        ${ADOPTION_STAGES.map(a=>`
-          <label class="stage-option${state.ai.stage===a.value?' selected':''}" onclick="this.querySelectorAll('input')[0].checked=true;document.querySelectorAll('.stage-option').forEach(x=>x.classList.remove('selected'));this.classList.add('selected');window._aiStage='${a.value}';clearOne('stageGrid')">
-            <input type="radio" name="stage" value="${a.value}"${state.ai.stage===a.value?' checked':''} style="accent-color:var(--navy)">
-            <div class="stage-option-text"><strong>${a.label}</strong><span>${a.desc}</span></div>
+        ${ADOPTION_STAGES.map(st=>`
+          <label class="stage-option${ai0.stage===st.value?' selected':''}" onclick="this.querySelectorAll('input')[0].checked=true;document.querySelectorAll('.stage-option').forEach(x=>x.classList.remove('selected'));this.classList.add('selected');window._aiStage='${st.value}';clearOne('stageGrid')">
+            <input type="radio" name="stage" value="${st.value}"${ai0.stage===st.value?' checked':''} style="accent-color:var(--navy)">
+            <div class="stage-option-text"><strong>${st.label}</strong><span>${st.desc}</span></div>
           </label>`).join('')}
       </div>
-      <div style="margin-top:24px;" class="section-label">How confident do you feel about AI? <span class="req">*</span></div>
+      <div style="margin-top:24px;" class="section-label">How confident do you feel about AI yourself? <span class="req">*</span></div>
       <div class="confidence-wrap">
-        <div class="conf-row" id="confRow">${[1,2,3,4,5].map(v=>`<button type="button" class="likert-btn conf-btn${state.ai.confidence===v?' selected':''}" data-v="${v}">${v}</button>`).join('')}</div>
+        <div class="conf-row" id="confRow">${[1,2,3,4,5].map(v=>`<button type="button" class="likert-btn conf-btn${ai0.confidence===v?' selected':''}" data-v="${v}">${v}</button>`).join('')}</div>
         <div class="confidence-labels"><span>1 - Not at all</span><span>5 - Very confident</span></div>
       </div>
-      <div style="margin-top:20px;" class="field">
-        <label>What tools or technology are you using today, if any? (optional)</label>
-        <textarea id="f_aiuse" placeholder="e.g. We use Copilot for email drafting, some teams use ChatGPT informally…">${state.ai.existingUse}</textarea>
+      <div class="section-label" style="margin-top:28px;">Your tools</div>
+      <div class="field-group">
+        <div class="field"><label>Which systems does your business use regularly? <span class="req">*</span></label><div class="tick-help">Tick all that apply.</div>${tickGroup('tg_systems',SYSTEM_OPTIONS,SYSTEM_EXITS,ai0.systems,ai0.systemsOther)}</div>
+        <div class="field"><label>Which AI tools have you or your team used in the last 3 months? <span class="req">*</span></label><div class="tick-help">Tick all that apply.</div>${tickGroup('tg_aitools',AI_TOOL_OPTIONS,AI_TOOL_EXITS,ai0.aiTools,ai0.aiToolsOther)}</div>
+        <div class="field"><label>How often do you personally use AI tools? <span class="req">*</span></label><select id="f_freq"><option value="">Select…</option>${FREQUENCIES.map(v=>`<option value="${v}"${ai0.frequency===v?' selected':''}>${v}</option>`).join('')}</select></div>
+        <div class="field"><label>Which AI tools will you be able to use on the day? <span class="req">*</span></label><div class="tick-help">We ask so we can plan the hands-on exercises. Your company may restrict some tools.</div>${tickGroup('tg_onday',ONDAY_OPTIONS,ONDAY_EXITS,ai0.onDay,ai0.onDayOther)}</div>
       </div>`;
     window._aiStage = state.ai.stage;
+    ['tg_systems','tg_aitools','tg_onday'].forEach(id => wireTicks(card, id));
     card.querySelectorAll('.conf-btn').forEach(b=>{
       b.onclick=()=>{
         state.ai.confidence=parseInt(b.dataset.v,10);
@@ -588,17 +656,31 @@ function renderStep() {
         save();
       };
     });
-    const collectAI = ()=>({
-      stage: window._aiStage || document.querySelector('input[name=stage]:checked')?.value || '',
-      confidence: state.ai.confidence,
-      existingUse: document.getElementById('f_aiuse').value.trim()
-    });
+    const collectAI = ()=>{
+      const g1=readTicks(card,'tg_systems'), g2=readTicks(card,'tg_aitools'), g3=readTicks(card,'tg_onday');
+      return {
+        stage: window._aiStage || document.querySelector('input[name=stage]:checked')?.value || '',
+        confidence: state.ai.confidence,
+        systems:g1.values, systemsOther:g1.other,
+        aiTools:g2.values, aiToolsOther:g2.other,
+        frequency:document.getElementById('f_freq').value,
+        onDay:g3.values, onDayOther:g3.other
+      };
+    };
     card.appendChild(btnRow(()=>{state.ai=collectAI();goTo(1);}, ()=>{
       clearErrors(card);
       const ai=collectAI(); state.ai=ai; save();
       const errs=[];
+      const tickErr=(id,vals,other,none)=>{
+        if(!vals.length) errs.push([id,none]);
+        else if(vals.includes('Other') && other.length<2) errs.push([id,'Please say what "Other" is.']);
+      };
       if(!ai.stage) errs.push(['stageGrid','Please choose the stage that fits you best.']);
       if(!ai.confidence) errs.push(['confRow','Please choose a number from 1 to 5.']);
+      tickErr('tg_systems',ai.systems,ai.systemsOther,'Please tick at least one, or choose "None of these".');
+      tickErr('tg_aitools',ai.aiTools,ai.aiToolsOther,'Please tick at least one, or choose "None yet".');
+      if(!ai.frequency) errs.push(['f_freq','Please choose how often you use AI tools.']);
+      tickErr('tg_onday',ai.onDay,ai.onDayOther,'Please tick at least one, or choose "Not sure yet".');
       if(failOn(errs)) return;
       goTo(3);
     },'Continue →','Step 2 of 6'));
@@ -608,52 +690,68 @@ function renderStep() {
   else if(s === 3) {
     const card = document.createElement('div');
     card.className = 'card';
+    const c0 = state.challenge;
     card.innerHTML = `
       <div class="card-title">Your business challenge</div>
-      <div class="card-sub">Pick one real problem in your business that you would genuinely like to focus on first in your company. This becomes the working example for your session. Think about your organisation and bring as much detail as you can - the more specific, the more useful your workshop will be.</div>
+      <div class="card-sub">Think about what keeps you awake at night in your business right now. Pick the one problem you would most like to fix first. It becomes the working example for your session, so the more specific you are, the more useful the day will be.</div>
       <div class="req-note">* Required</div>
       <div class="field-group">
-        <div class="field"><label>Describe the challenge <span class="req">*</span></label><textarea id="f_challenge" placeholder="e.g. Our proposal turnaround time is too slow - we lose deals because competitors respond faster.">${state.challenge.description}</textarea></div>
-        <div class="field"><label>Why does solving it matter to your business? <span class="req">*</span></label><textarea id="f_why" placeholder="e.g. Faster proposals would directly improve our win rate and free up senior time.">${state.challenge.whyItMatters}</textarea></div>
+        <div class="field"><label>What is the problem, in your own words? <span class="req">*</span></label><textarea id="f_challenge" placeholder="e.g. Our proposals take too long, and we lose deals to competitors who reply faster.">${c0.description}</textarea></div>
+        <div class="field"><label>Why does it matter to your business? <span class="req">*</span></label><textarea id="f_why" placeholder="e.g. Faster proposals would win us more work and free up senior time.">${c0.whyItMatters}</textarea></div>
         <div class="section-label" style="margin-top:4px;">Business outcome</div>
-        <div class="field"><label>What type of outcome are you aiming for? <span class="req">*</span></label><select id="f_outcome"><option value="">Select outcome type…</option>${OUTCOME_CATEGORIES.map(c=>`<option value="${c}"${state.challenge.outcomeCategory===c?' selected':''}>${c}</option>`).join('')}</select></div>
-        <div class="field"><label>How would you measure success? <span class="req">*</span></label><input id="f_metric" value="${state.challenge.metric}" placeholder="e.g. Average proposal turnaround time (days)"></div>
+        <div class="field"><label>What are you aiming for? <span class="req">*</span></label><select id="f_outcome"><option value="">Select outcome type…</option>${OUTCOME_CATEGORIES.map(c=>`<option value="${c}"${c0.outcomeCategory===c?' selected':''}>${c}</option>`).join('')}</select></div>
+        <div class="field"><label>How would you measure success? <span class="req">*</span></label><input id="f_metric" value="${escAttr(c0.metric)}" placeholder="e.g. Average proposal turnaround time"></div>
+        <div class="field"><label>What is that measured in? <span class="req">*</span></label><select id="f_unit"><option value="">Select a unit…</option>${UNITS.concat(['Other']).map(u=>`<option value="${u}"${c0.unit===u?' selected':''}>${u}</option>`).join('')}</select><input id="f_unit_other" class="tick-other" placeholder="Please say which unit" value="${escAttr(c0.unitOther||'')}"${c0.unit==='Other'?'':' hidden'}></div>
         <div class="section-label" style="margin-top:4px;">Where you are today</div>
         <div class="field-row">
-          <div class="field"><label>Do you have a sense of your current numbers?</label><select id="f_bknown"><option value="">Select…</option>${['Yes, exactly','Approximately','No, not yet'].map(v=>`<option value="${v}"${state.challenge.baselineKnown===v?' selected':''}>${v}</option>`).join('')}</select></div>
-          <div class="field"><label>Current number (if you have it)</label><input id="f_baseline" value="${state.challenge.baseline}" placeholder="e.g. 5 days"></div>
+          <div class="field"><label>Do you know your current number? <span class="req">*</span></label><select id="f_bknown"><option value="">Select…</option>${['Yes, exactly','Approximately','No, not yet'].map(v=>`<option value="${v}"${c0.baselineKnown===v?' selected':''}>${v}</option>`).join('')}</select></div>
+          <div class="field"><label>Your current number</label><input id="f_baseline" inputmode="decimal" value="${escAttr(c0.baseline)}" placeholder="e.g. 5"></div>
         </div>
-        <div class="field"><label>What would good look like in 90 days?</label><input id="f_target" value="${state.challenge.target}" placeholder="e.g. Reduce to 2 days on average"></div>
+        <div class="field"><label>What is your goal for the next 12 months? <span class="req">*</span></label><input id="f_target" inputmode="decimal" value="${escAttr(c0.target)}" placeholder="e.g. 2"><div class="tick-help">A number, in the same unit. Your best estimate is fine.</div></div>
+        <div class="field"><label>What would show you are on track after 90 days? <span class="req">*</span></label><select id="f_sigtype"><option value="">Select…</option>${['A number','A percentage','A milestone'].map(v=>`<option value="${v}"${c0.signalType===v?' selected':''}>${v}</option>`).join('')}</select></div>
+        <div class="field"><label>Tell us what that would look like <span class="req">*</span></label><input id="f_signal" maxlength="120" value="${escAttr(c0.signalText||'')}" placeholder="e.g. Proposals out in 4 days or less, or our first pilot is live"></div>
       </div>`;
-    const bk=card.querySelector('#f_bknown'), bl=card.querySelector('#f_baseline');
+    const bk=card.querySelector('#f_bknown'), bl=card.querySelector('#f_baseline'), un=card.querySelector('#f_unit'), uo=card.querySelector('#f_unit_other');
     const syncBaseline=()=>{
       const none = bk.value==='No, not yet';
       bl.disabled = none;
-      if(none) { bl.value=''; bl.placeholder='Not needed yet'; } else { bl.placeholder='e.g. 5 days'; }
+      if(none) { bl.value=''; bl.placeholder='Not needed yet'; } else { bl.placeholder='e.g. 5'; }
     };
     bk.addEventListener('change',syncBaseline); syncBaseline();
+    un.addEventListener('change',()=>{ uo.hidden = un.value!=='Other'; if(un.value!=='Other') uo.value=''; });
     const collectChallenge=()=>({
       description:document.getElementById('f_challenge').value.trim(),
       whyItMatters:document.getElementById('f_why').value.trim(),
       outcomeCategory:document.getElementById('f_outcome').value,
       metric:document.getElementById('f_metric').value.trim(),
+      unit:un.value,
+      unitOther:uo.value.trim(),
       baselineKnown:bk.value,
-      baseline:bl.value.trim(),
-      target:document.getElementById('f_target').value.trim()
+      baseline:cleanNum(bl.value),
+      target:cleanNum(document.getElementById('f_target').value),
+      signalType:document.getElementById('f_sigtype').value,
+      signalText:document.getElementById('f_signal').value.trim()
     });
     card.appendChild(btnRow(()=>{state.challenge=collectChallenge();goTo(2);}, ()=>{
       clearErrors(card);
       const c=collectChallenge(); state.challenge=c; save();
       const errs=[];
-      if(c.description.length<MIN_TEXT||isJunk(c.description)) errs.push(['f_challenge','Please describe the challenge in a sentence or two.']);
+      if(c.description.length<MIN_TEXT||isJunk(c.description)) errs.push(['f_challenge','Please describe the problem in a sentence or two.']);
       if(c.whyItMatters.length<MIN_TEXT||isJunk(c.whyItMatters)) errs.push(['f_why','Please say why it matters to your business.']);
-      if(!c.outcomeCategory) errs.push(['f_outcome','Please choose the type of outcome.']);
-      if(c.metric.length<3||!/[a-z]/i.test(c.metric)||isJunk(c.metric)) errs.push(['f_metric','Say what you would measure, for example "average proposal turnaround (days)".']);
+      if(!c.outcomeCategory) errs.push(['f_outcome','Please choose what you are aiming for.']);
+      if(c.metric.length<3||!/[a-z]/i.test(c.metric)||isJunk(c.metric)) errs.push(['f_metric','Say what you would measure, for example "average proposal turnaround time".']);
+      if(!c.unit) errs.push(['f_unit','Please choose a unit.']);
+      else if(c.unit==='Other' && c.unitOther.length<2) errs.push(['f_unit_other','Please say which unit.']);
+      if(!c.baselineKnown) errs.push(['f_bknown','Please choose an answer.']);
       const known = c.baselineKnown==='Yes, exactly'||c.baselineKnown==='Approximately';
-      if(known && (!/\d/.test(c.baseline)||isJunk(c.baseline))) errs.push(['f_baseline','Add your current number, or choose "No, not yet".']);
-      if(!c.baselineKnown && c.baseline) errs.push(['f_bknown','Please tell us how sure you are of this number.']);
-      if(c.target && (c.target.length<3||isJunk(c.target))) errs.push(['f_target','Describe what good looks like, or leave it blank.']);
+      if(known && !isNum(c.baseline)) errs.push(['f_baseline','Enter your current number, for example 5, or choose "No, not yet".']);
+      if(!isNum(c.target)) errs.push(['f_target','Enter a number, for example 2, in the same unit.']);
+      if(!c.signalType) errs.push(['f_sigtype','Please choose what kind of signal it is.']);
+      if(c.signalText.length<3||isJunk(c.signalText)||((c.signalType==='A number'||c.signalType==='A percentage')&&!/\d/.test(c.signalText))||(c.signalType==='A milestone'&&c.signalText.length<8)) errs.push(['f_signal',c.signalType==='A milestone'?'Please describe the milestone in a few words.':'Please include the number, for example "4 days or less".']);
       if(failOn(errs)) return;
+      state.challenge.baseline = c.baseline.replace(/,/g,'');
+      state.challenge.target = c.target.replace(/,/g,'');
+      save();
       goTo(4);
     },'Continue →','Step 3 of 6'));
     main.appendChild(card);
@@ -662,7 +760,7 @@ function renderStep() {
   else if(s === 4) {
     const card = document.createElement('div');
     card.className = 'card';
-    card.innerHTML = `<div class="card-title">Readiness check</div><div class="card-sub">For each statement below, rate how true it is for your business right now. If you genuinely don't know, select "Not sure" - honesty here gives us the most useful picture.</div>
+    card.innerHTML = `<div class="card-title">Readiness check</div><div class="card-sub">For each statement, tell us how true it is for your business right now. If you honestly do not know, choose "Not sure". That is useful for us to know too.</div>
     <div class="req-note">All questions in this section are required.</div>
     <div class="likert-scale-header">
       <span class="likert-scale-label left">Strongly disagree</span>
@@ -761,8 +859,8 @@ function renderStep() {
     const card = document.createElement('div');
     card.className = 'card';
     card.innerHTML = `
-      <div class="card-title">Almost done - check your answers</div>
-      <div class="card-sub">Take a moment to review before you submit. Use the Back button on any step to make changes.</div>
+      <div class="card-title">Almost done. Check your answers.</div>
+      <div class="card-sub">Take a moment to look everything over. Use Back on any step to change an answer.</div>
       <div class="review-section">
         <div class="review-section-title">About you</div>
         <div class="review-row"><span class="review-row-label">Name</span><span class="review-row-value">${state.about.name}</span></div>
@@ -775,25 +873,34 @@ function renderStep() {
         <div class="review-section-title">AI starting point</div>
         <div class="review-row"><span class="review-row-label">Stage</span><span class="review-row-value">${ADOPTION_STAGES.find(a=>a.value===state.ai.stage)?.label||state.ai.stage}</span></div>
         <div class="review-row"><span class="review-row-label">AI confidence</span><span class="review-row-value">${state.ai.confidence} / 5</span></div>
+        <div class="review-row"><span class="review-row-label">Your AI use</span><span class="review-row-value">${state.ai.frequency}</span></div>
+        <div class="review-row"><span class="review-row-label">Systems you use</span><span class="review-row-value" style="max-width:320px;">${joinList(state.ai.systems,state.ai.systemsOther)}</span></div>
+        <div class="review-row"><span class="review-row-label">AI tools used</span><span class="review-row-value" style="max-width:320px;">${joinList(state.ai.aiTools,state.ai.aiToolsOther)}</span></div>
+        <div class="review-row"><span class="review-row-label">AI tools on the day</span><span class="review-row-value" style="max-width:320px;">${joinList(state.ai.onDay,state.ai.onDayOther)}</span></div>
       </div>
       <div class="review-section">
         <div class="review-section-title">Business challenge</div>
         <div class="review-row"><span class="review-row-label">Challenge</span><span class="review-row-value" style="max-width:320px;">${state.challenge.description}</span></div>
+        <div class="review-row"><span class="review-row-label">Why it matters</span><span class="review-row-value" style="max-width:320px;">${state.challenge.whyItMatters}</span></div>
         <div class="review-row"><span class="review-row-label">Outcome type</span><span class="review-row-value">${state.challenge.outcomeCategory}</span></div>
         <div class="review-row"><span class="review-row-label">Success measure</span><span class="review-row-value">${state.challenge.metric}</span></div>
+        <div class="review-row"><span class="review-row-label">Where you are today</span><span class="review-row-value">${state.challenge.baseline ? state.challenge.baseline+' '+(state.challenge.unit==='Other'?state.challenge.unitOther:state.challenge.unit) : 'not known yet'}</span></div>
+        <div class="review-row"><span class="review-row-label">12-month goal</span><span class="review-row-value">${state.challenge.target} ${state.challenge.unit==='Other'?state.challenge.unitOther:state.challenge.unit}</span></div>
+        <div class="review-row"><span class="review-row-label">On track after 90 days</span><span class="review-row-value" style="max-width:320px;">${state.challenge.signalText}</span></div>
       </div>
       <div class="review-section">
-        <div class="review-section-title">Readiness check — dimension averages</div>
-        <div class="readiness-mini">${readinessSummary.map(r=>`<span class="readiness-mini-item"><strong>${r.code}</strong> ${r.avg}</span>`).join('')}</div>
+        <div class="review-section-title">Readiness check: your average by area</div>
+        <div class="readiness-mini">${readinessSummary.map(r=>`<span class="readiness-mini-item"><strong>${r.name}</strong> ${r.avg}</span>`).join('')}</div>
+        ${readinessInsight() ? `<div class="insight">${readinessInsight()}</div>` : ''}
       </div>
       <div class="review-section">
         <div class="review-section-title">Workshop question</div>
         <div style="font-size:14px;color:var(--text);font-style:italic;line-height:1.6;">"${state.workshop.question}"</div>
       </div>
       <div class="consent-box">
-        <div class="consent-text">Xampli Ltd is responsible for your responses. We use them only to prepare and personalise this workshop, measure progress afterwards, and send you a short follow-up about 90 days after the session. Only the facilitation team sees individual answers. EO Nairobi receives anonymised, group-level results only. Responses are stored in Microsoft SharePoint, hosted in the United Kingdom, which is outside Kenya. They are summarised for the facilitators using AI tools (Anthropic's Claude) acting on our behalf, on terms that do not use your data to train AI models. We keep responses for 12 months after the workshop, then delete them. To see, correct or delete your answers, email <a href="mailto:hello@xampli.com" style="color:var(--navy);">hello@xampli.com</a>.</div>
+        <div class="consent-text">Xampli Ltd is responsible for your responses. We use them only to prepare and personalise this workshop, measure progress afterwards and, only if you agree below, send you a short follow-up about 90 days after the session. Only the facilitation team sees individual answers. EO Nairobi receives anonymised, group-level results only. Responses are stored in Microsoft SharePoint, hosted in the United Kingdom, which is outside Kenya. They are summarised for the facilitators using AI tools (Anthropic's Claude) acting on our behalf, on terms that do not use your data to train AI models. We keep responses for 12 months after the workshop, then delete them. To see, correct or delete your answers, email <a href="mailto:hello@xampli.com" style="color:var(--navy);">hello@xampli.com</a>.</div>
         <label class="consent-check" id="consentData"><input type="checkbox" id="cb_data"${state.consents.data?' checked':''}><span>I agree to my answers being used, stored and processed as described above, including AI-assisted analysis and storage outside Kenya. <span class="req">*</span></span></label>
-        <label class="consent-check" id="consentFollow"><input type="checkbox" id="cb_follow"${state.consents.followUp?' checked':''}><span>I may be contacted about 90 days after the workshop for a short follow-up. <span class="req">*</span></span></label>
+        <label class="consent-check" id="consentFollow"><input type="checkbox" id="cb_follow"${state.consents.followUp?' checked':''}><span>Optional: you may contact me about 90 days after the workshop for a short follow-up.</span></label>
         <label class="consent-check"><input type="checkbox" id="cb_quote"${state.consents.quoting?' checked':''}><span>Optional: my anonymised answers may be quoted in Xampli learning materials or reports.</span></label>
       </div>
       <div class="submit-error" id="submitError" style="display:none;"></div>`;
@@ -818,7 +925,6 @@ function renderStep() {
       state.consents = readConsents(); save();
       const errs = [];
       if(!state.consents.data) errs.push(['consentData','Please agree to this to submit.']);
-      if(!state.consents.followUp) errs.push(['consentFollow','Please agree to this to submit.']);
       if(failOn(errs)) return;
 
       const pass = getPass();
@@ -847,21 +953,21 @@ function renderStep() {
         organisation: state.about.company,
         email: state.about.email || '',
         consent: true,
-        consentFollowUp: true,
+        consentFollowUp: !!state.consents.followUp,
         consentQuoting: !!state.consents.quoting,
         readiness,
         sector: state.about.sector,
         orgSize: state.about.orgSize,
         aiStage: state.ai.stage,
         aiConfidence: state.ai.confidence,
-        aiExistingUse: state.ai.existingUse,
+        aiExistingUse: ['Systems used: '+joinList(state.ai.systems,state.ai.systemsOther),'AI tools used (last 3 months): '+joinList(state.ai.aiTools,state.ai.aiToolsOther),'Personal AI use: '+state.ai.frequency,'AI tools available on the day: '+joinList(state.ai.onDay,state.ai.onDayOther)].join('\n'),
         challengeDescription: state.challenge.description,
         challengeWhyItMatters: state.challenge.whyItMatters,
         outcomeCategory: state.challenge.outcomeCategory,
         metric: state.challenge.metric,
         baselineKnown: state.challenge.baselineKnown,
-        baseline: state.challenge.baseline,
-        target: state.challenge.target,
+        baseline: state.challenge.baseline ? state.challenge.baseline+' '+(state.challenge.unit==='Other'?state.challenge.unitOther:state.challenge.unit) : '',
+        target: '12-month goal: '+state.challenge.target+' '+(state.challenge.unit==='Other'?state.challenge.unitOther:state.challenge.unit)+' | 90-day signal ('+state.challenge.signalType.replace(/^An? /,'')+'): '+state.challenge.signalText,
         workshopQuestion: state.workshop.question,
         workshopContext: state.workshop.context
       };
@@ -910,14 +1016,14 @@ function renderStep() {
   }
 
   else if(s === 7) {
-    localStorage.removeItem('xampli_eo_draft');
+    localStorage.removeItem('xampli_eo_draft_v2');
     clearPass();
     const card = document.createElement('div');
     card.className = 'card thankyou-card';
     card.innerHTML = `
       <div class="thankyou-icon">✓</div>
       <div class="thankyou-title">Thank you, ${state.about.name.split(' ')[0]}!</div>
-      <div class="thankyou-sub" style="margin-top:8px;">Your responses have been received. We will use them to make the workshop as useful and relevant as possible for you and your business. We look forward to working with you.</div>
+      <div class="thankyou-sub" style="margin-top:8px;">We have your answers. We will use them to shape the workshop around you and your business. We look forward to seeing you there.</div>
       <div style="margin-top:28px;padding-top:24px;border-top:1px solid var(--border-light);font-size:13px;color:var(--text-muted);">Questions before the workshop? Contact us at <a href="mailto:hello@xampli.com" style="color:var(--navy);">hello@xampli.com</a></div>`;
     main.appendChild(card);
   }

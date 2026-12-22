@@ -332,10 +332,11 @@ tr:hover td{background:var(--off-white);}
             <th>AI Stage</th>
             <th>Confidence</th>
             <th>Sector</th>
+            <th>Follow-up OK</th>
           </tr>
         </thead>
         <tbody id="participant-table-body">
-          <tr><td colspan="5"><div class="empty-state"><div class="empty-icon">⏳</div>Loading participants…</div></td></tr>
+          <tr><td colspan="6"><div class="empty-state"><div class="empty-icon">⏳</div>Loading participants…</div></td></tr>
         </tbody>
       </table>
     </div>
@@ -622,10 +623,17 @@ function renderTable(subs) {
       <td><span class="stage-pill ${stageClass[stage]||'stage-1'}">${stageLabels[stage]||stage}</span></td>
       <td><div class="score-bar">${dots} <span style="font-size:11px;color:var(--text-muted);margin-left:4px">${conf}</span></div></td>
       <td style="font-size:12px">${escHtml(sector)}</td>
-    </tr>`;
+      <td style="font-size:12px">${s.ConsentFollowUp === 'Yes' ? '<strong style="color:#1a7a5e">Yes</strong>' : '<span style="color:var(--text-muted)">No</span>'}</td>
+    </tr>
+    <tr><td colspan="6" style="font-size:12px;color:var(--text-muted);line-height:1.6;padding-top:0;white-space:pre-line">${escHtml([
+      s.ChallengeDescription ? 'Challenge: ' + s.ChallengeDescription : '',
+      s.Metric ? 'Measure: ' + s.Metric + (s.Baseline ? ' | Today: ' + s.Baseline : '') : '',
+      s.Target ? s.Target : '',
+      s.AIExistingUse ? s.AIExistingUse : ''
+    ].filter(Boolean).join('\n'))}</td></tr>`;
   });
 
-  document.getElementById('participant-table-body').innerHTML = html || '<tr><td colspan="5"><div class="empty-state"><div class="empty-icon">👤</div>No participants yet</div></td></tr>';
+  document.getElementById('participant-table-body').innerHTML = html || '<tr><td colspan="6"><div class="empty-state"><div class="empty-icon">👤</div>No participants yet</div></td></tr>';
 }
 
 function renderEmpty() {
@@ -636,11 +644,11 @@ function renderEmpty() {
   document.getElementById('stat-avg-confidence').textContent = '–';
   document.getElementById('stat-sectors').textContent = '0';
   document.getElementById('stat-ai-using').textContent = '0';
-  document.getElementById('participant-table-body').innerHTML = '<tr><td colspan="5"><div class="empty-state"><div class="empty-icon">📭</div>No submissions yet — check back after participants complete the pre-work.</div></td></tr>';
+  document.getElementById('participant-table-body').innerHTML = '<tr><td colspan="6"><div class="empty-state"><div class="empty-icon">📭</div>No submissions yet — check back after participants complete the pre-work.</div></td></tr>';
 }
 
 function renderError(msg) {
-  document.getElementById('participant-table-body').innerHTML = `<tr><td colspan="5"><div class="empty-state" style="color:var(--red)"><div class="empty-icon">⚠️</div>Error loading data: ${escHtml(msg)}</div></td></tr>`;
+  document.getElementById('participant-table-body').innerHTML = `<tr><td colspan="6"><div class="empty-state" style="color:var(--red)"><div class="empty-icon">⚠️</div>Error loading data: ${escHtml(msg)}</div></td></tr>`;
 }
 
 // ----- AI BRIEFING -----
