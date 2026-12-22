@@ -11,7 +11,6 @@ function validate(body) {
   if (!body || typeof body !== 'object') return { field: 'body' };
   if (!COHORTS.includes(body.cohortId)) return { field: 'cohortId' };
   if (body.consent !== true) return { field: 'consent' };
-  if (body.consentFollowUp !== true) return { field: 'consentFollowUp' };
 
   const email = text(body.email, 254);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { field: 'email' };
@@ -52,7 +51,7 @@ function validate(body) {
       target: text(body.target, 300),
       workshopQuestion: text(body.workshopQuestion, 3000),
       workshopContext: text(body.workshopContext, 3000),
-      consentFollowUp: true, // validated above: submission is rejected unless this was true
+      consentFollowUp: body.consentFollowUp === true, // optional: saved as Yes or No
       consentQuoting: body.consentQuoting === true,
       readiness
     }

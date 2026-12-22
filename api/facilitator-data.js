@@ -150,6 +150,7 @@ module.exports = async function handler(req, res) {
 AI Stage: ${s.AIStage} | Confidence: ${s.AIConfidence}/5
 Existing AI use: ${s.AIExistingUse || 'None stated'}
 Business challenge: ${s.ChallengeDescription || 'Not provided'}
+Success measure: ${s.Metric || 'Not provided'} | Today: ${s.Baseline || 'Not known'} | ${s.Target || 'No target given'}
 Why it matters: ${s.ChallengeWhyItMatters || 'Not provided'}
 Workshop question: ${s.WorkshopQuestion || 'Not provided'}
 Readiness scores: ${scores || 'No scores'}`;
